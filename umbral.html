@@ -6,7 +6,7 @@
 #menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:6vh;background:linear-gradient(transparent 42%,#000d);text-align:center;z-index:5}
 #menu h1{font-size:clamp(38px,9vw,84px);margin:0;letter-spacing:.25em;color:#eafffb;text-shadow:0 0 24px #2ee6c8}
 button{font:inherit;cursor:pointer}.big{background:#0b2b2b;color:#dffff6;border:1px solid #63e6cf;padding:13px 34px;border-radius:30px;font-size:20px;box-shadow:0 0 20px #1de9c955}
-#ctrl{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 12px;pointer-events:none;z-index:4}
+#ctrl{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 12px;pointer-events:none;z-index:4;visibility:hidden}
 #joy{width:118px;height:118px;border-radius:50%;border:2px solid #7fe8d499;background:#062a2a66;position:relative;pointer-events:auto;flex:none}
 #joy:before{content:"◀ ▶";position:absolute;inset:auto 0 6px;text-align:center;color:#b8fff299;font-size:12px}
 #knob{width:52px;height:52px;border-radius:50%;border:1px solid #a8fff0;background:#0e4a4acc;position:absolute;left:33px;top:33px;box-shadow:0 0 14px #1de9c966}
@@ -17,7 +17,13 @@ button{font:inherit;cursor:pointer}.big{background:#0b2b2b;color:#dffff6;border:
 </style></head><body><div id="wrap"><canvas id="c"></canvas>
 <div id="hud"><div><div class="bar"><div id="hp" class="fill hp" style="width:100%"></div></div><div class="bar"><div id="mp" class="fill mp" style="width:100%"></div></div><div id="almas">✦ Almas 0</div></div><div id="title">UMBRAL</div><div id="fase"></div></div>
 <div id="msg"></div>
-<div id="menu"><h1>UMBRAL</h1><p>O Guardião da Lanterna · Fase 1: O Limiar do Umbral<br>🕹 Joystick para andar · botão ⬆ Pular · ⚔ Atacar<br>1 Sopro · 2 Corte · 3 Ímpeto · 4 Escudo · 5 Cura</p><button class="big" id="start">▶ Jogar</button></div>
+<div id="menu"><h1>UMBRAL</h1><p>O Guardião da Lanterna · Fase 1: O Limiar do Umbral<br>🕹 Joystick para andar · botão ⬆ Pular · ⚔ Atacar<br>1 Sopro · 2 Corte · 3 Ímpeto · 4 Escudo · 5 Cura</p><button class="big" id="start" type="button">▶ Jogar</button></div>
+<script>/* handler imediato: o menu aparece antes do script grande (assets) baixar no celular;
+   toque cedo nao pode se perder — guarda a intencao e inicia sozinho quando ficar pronto */
+(function(){var b=document.getElementById('start');window.__umbralWantStart=false;
+function tap(e){if(e)e.preventDefault();if(window.__umbralStartReady){window.__umbralStartReady()}
+ else{window.__umbralWantStart=true;b.textContent='⏳ Carregando…';b.style.opacity='.75'}}
+b.addEventListener('pointerdown',tap);b.addEventListener('touchend',tap,{passive:false});b.addEventListener('click',tap);})();</script>
 <div id="ctrl"><div id="joy"><div id="knob"></div></div><div class="right">
 <div class="pad" id="powers"><button class="pow" data-k="sopro" title="Sopro de Almas">✦<small>Sopro<br>1·14</small><span class="cdov"></span></button><button class="pow" data-k="corte" title="Corte Espectral">☾<small>Corte<br>2·6</small><span class="cdov"></span></button><button class="pow" data-k="impeto" title="Ímpeto Sombrio">💨<small>Ímpeto<br>3·12</small><span class="cdov"></span></button><button class="pow" data-k="escudo" title="Escudo de Almas">🛡<small>Escudo<br>4·20</small><span class="cdov"></span></button><button class="pow" data-k="cura" title="Cura de Essência">✚<small>Cura<br>5·30</small><span class="cdov"></span></button></div>
 <div class="pad"><button data-k="jump">⬆<small>Pular</small></button><button data-k="corte">⚔<small>Atacar</small></button></div>
@@ -79,7 +85,8 @@ joy.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;joy.
 joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
 const joyEnd=e=>{if(e.pointerId===joyId){joyId=null;joyX=0;joyY=0;knob.style.transform=''}};
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
-document.getElementById('start').onclick=()=>{state='play';document.getElementById('menu').style.display='none';reset()};
+let startedAt=0;function startGame(){const now=performance.now();if(now-startedAt<800)return;startedAt=now;if(!W)resize();state='play';document.getElementById('menu').style.display='none';document.getElementById('ctrl').style.visibility='visible';reset()}
+window.__umbralStartReady=startGame;if(window.__umbralWantStart)startGame();
 resize();
 function castFx(power,wx,y,face,dur,size,follow){fxAnims.push({power,x:wx,y,face,t:0,dur,size,follow:!!follow})}
 function startCast(power,dur){P.cast={power,t:0,dur};msg(POWERS[power].n)}
