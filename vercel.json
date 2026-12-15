@@ -1,2 +1,1 @@
-{"headers":[{"source":"/index.wasm","headers":[{"key":"Content-Type","value":"application/wasm"},{"key":"Content-Encoding","value":"gzip"}]}],
-"rewrites":[{"source":"/index.wasm","destination":"/index.wasm.gz"}]}
+{"headers":[{"source":"/umbral-godot/index.wasm","headers":[{"key":"Content-Type","value":"application/wasm"},{"key":"Content-Encoding","value":"gzip"}]}],"rewrites":[{"source":"/umbral-godot/index.wasm","destination":"/umbral-godot/index.wasm.gz"}]}
