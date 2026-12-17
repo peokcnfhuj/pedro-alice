@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ars'goetia Reino das sombras — Fase 5 Extra</title><style>body{background:#04060d;color:#fde047;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center}</style></head><body><div>Carregando a Torre do Eclipse…</div><script>
+(async()=>{let s='';for(let i=0;i<3;i++){const r=await fetch('part'+i+'.txt');s+=await r.text()}
+const bin=atob(s),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+const html=new TextDecoder().decode(bytes);document.open();document.write(html);document.close()})();
+</script></body></html>
