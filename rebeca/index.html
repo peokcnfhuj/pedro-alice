@@ -62,23 +62,43 @@ let W=0,H=0,DPR=1;function resize(){const r=cv.parentElement.getBoundingClientRe
 const VW=480,VH=270;
 const CASA={floor:[175,258],bounds:[20,460],solids:[[8,150,140,55],[285,140,95,45],[405,70,65,120]]};
 const FASES=[
-{nome:"1 · Match no Badoo",bg:"quartoPedro",who:"pedro",spawn:[200,240],obj:"Em casa, no celular: abra o Badoo",target:[330,212,"📱 Abrir o Badoo"],phone:[330,150],...CASA,pre:[["Pedro","Mais um dia mexendo no celular... espera. Quem é ela?"]],chat:{head:"💜 Rebeca · Badoo",her:["Oi! Vi seu perfil e resolvi chamar 😊","Eu sou a Rebeca"],choices:[["Oi, Rebeca! Eu sou o Pedro. Que bom que você chamou ♥",1],["Oi! Seu sorriso me chamou atenção na hora",1]],after:["Haha, obrigada! Me conta de você?"]}},
-{nome:"2 · Quem é ela",bg:"quartoRebeca",who:"rebeca",spawn:[210,240],obj:"No quarto rosa da Rebeca: responda o Pedro",target:[290,212,"📱 Responder o Pedro"],phone:[290,150],floor:[165,258],bounds:[20,460],solids:[[10,145,150,60],[255,140,70,45],[390,80,70,125]],pre:[["Rebeca","Ele respondeu! Vou contar quem eu sou de verdade."]],chat:{head:"💜 Pedro · Badoo",her:["Me conta de você, Rebeca"],choices:[["Faço Biomedicina e Educação Física 🔬💪",1],["Sou a Rebeca, estudo Biomedicina e Educação Física",1]],after:["Duas faculdades? Você é incrível. Eu faço TI: Cibersegurança e ADS, e sou formado em Teologia"]}},
-{nome:"3 · Biomedicina",bg:"lab",who:"rebeca",spawn:[110,240],obj:"Na faculdade: vá até a bancada do laboratório",target:[240,224,"🔬 Ver o microscópio"],floor:[205,258],bounds:[28,452],solids:[[60,150,360,50]],pre:[["Rebeca","Biomedicina é minha paixão: laboratório, exame, cuidado com as pessoas."]],dlg:[["Rebeca","Um dia você vem conhecer meu mundo, Pedro."],["Pedro","Quero conhecer tudo que faz parte de você."]]},
-{nome:"4 · Educação Física",bg:"academia",who:"rebeca",spawn:[240,244],obj:"Na academia: pegue os pesos e treine",target:[110,218,"💪 Treinar"],floor:[150,258],bounds:[28,452],solids:[[20,120,130,55],[400,110,70,70]],pre:[["Rebeca","E Educação Física é o outro lado: corpo, saúde e disciplina."]],dlg:[["Rebeca","Treino feito! Agora sim, pronta pra conversar com ele."],["Pedro","Você cuida de todo mundo. Quem cuida de você?"]]},
-{nome:"5 · O mundo do Pedro",bg:"ti",who:"pedro",spawn:[200,240],obj:"No computador: conte pra Rebeca quem você é",target:[320,212,"💻 Conversar com ela"],phone:[320,150],floor:[175,258],bounds:[20,460],solids:[[10,150,135,55],[270,145,100,45],[405,75,65,130]],pre:[["Pedro","Cibersegurança, ADS e Teologia. Minha cabeça vive em três mundos."]],chat:{head:"💜 Rebeca · Badoo",her:["E você, Pedro? Me conta tudo"],choices:[["Faço Cibersegurança e ADS, e sou formado em Teologia",1],["TI de dia, fé e estudo sempre. Esse sou eu",1]],after:["Amei. A gente precisa se conhecer pessoalmente, né?"]}},
-{nome:"6 · Combinamos!",bg:"cidade",who:"pedro",npc:"rebeca",npcPos:[360,238],spawn:[80,240],obj:"Na cidade: encontre a Rebeca pessoalmente",target:[322,240,"♥ Encontrar a Rebeca"],floor:[205,262],bounds:[24,456],outdoor:true,leaves:true,solids:[[0,0,480,160],[235,130,110,75],[45,175,70,35]],pre:[["Pedro","Combinamos. Hoje eu vejo ela de verdade, sem tela."]],dlg:[["Rebeca","Pedro! Você é ainda mais bonito pessoalmente."],["Pedro","E você, Rebeca... a foto não fazia justiça."]]},
-{nome:"7 · Comer juntos",bg:"restaurante",who:"pedro",follow:"rebeca",spawn:[110,238],obj:"No restaurante: sente com a Rebeca",target:[240,218,"🍽️ Sentar juntos"],floor:[200,258],bounds:[26,454],solids:[[70,150,80,45],[205,155,75,45],[375,140,95,60]],sit:[222,208,258,208],bubble:true,pre:[["Pedro","Primeiro encontro: comer juntos e conversar sem pressa."]],dlg:[["Rebeca","Adorei sair com você, Pedro."],["Pedro","Então esse é só o primeiro de muitos."]]},
-{nome:"8 · Conhecer de verdade",bg:"motel",who:"pedro",follow:"rebeca",spawn:[120,242],obj:"Quarto bonito e tranquilo: converse com a Rebeca",target:[300,234,"💬 Conversar"],floor:[215,258],bounds:[36,444],solids:[[35,145,170,65],[340,135,110,55],[400,185,65,40]],bubble:true,fade:true,pre:[["Rebeca","Quero te conhecer de verdade, sem pressa e com carinho."]],dlg:[["Pedro","Aqui a gente só conversa, ri e se conhece. No seu tempo, Rebeca."],["Rebeca","É por isso que eu confio em você. ♥"],["Pedro","Amanheceu... café da manhã juntos?"]]},
-{nome:"9 · Minha casa",bg:"casaPedro",who:"rebeca",npc:"pedro",npcPos:[300,232],spawn:[130,242],obj:"Na casa do Pedro: converse com ele",target:[262,238,"💬 Conversar com o Pedro"],floor:[210,258],bounds:[20,460],solids:[[55,155,90,50],[320,155,110,55],[410,150,65,65]],bubble:true,pre:[["Rebeca","Então essa é sua casa... adorei conhecer seu cantinho."]],dlg:[["Pedro","Minha casa é sua casa agora, Rebeca."],["Rebeca","Cuidado, que eu fico. ♥"]]},
-{nome:"10 · Presentes pra ela",bg:"floricultura",who:"pedro",follow:"rebeca",spawn:[150,242],obj:"Entregue os presentes: flores, ursinho e mimos",target:[320,236,"💐 Entregar os presentes"],floor:[215,258],bounds:[28,452],solids:[[0,60,480,110],[365,160,100,55],[20,150,110,60]],gift:true,bubble:true,pre:[["Pedro","Remédio que ela queria, rosas, lírios, maquiagem, cílios, unhas e um ursinho. Ela merece."]],dlg:[["Rebeca","Pedro! Rosas, lírios, ursinho... você lembrou de tudo!"],["Pedro","Quem ama, cuida dos detalhes."],["Rebeca","Você cuida de mim como ninguém. ♥"]]},
-{nome:"11 · Praia (extra)",bg:"praia",who:"pedro",follow:"rebeca",spawn:[120,246],obj:"Fase extra: caminhe pela orla com a Rebeca",target:[205,234,"🌅 Ver o pôr do sol juntos"],floor:[190,260],bounds:[24,456],outdoor:true,birds:true,solids:[[250,60,230,95],[20,90,60,110],[150,140,70,45]],sit:[186,224,220,224],bubble:true,final:true,pre:[["Rebeca","Praia com você... nossa história só está começando."]],dlg:[["Pedro","Do Badoo pra vida, Rebeca."],["Rebeca","E que continue assim: juntos, sempre. ♥"]]}
+{nome:"1 · Match no Badoo",bg:"quartoPedro",charH:108,who:"pedro",spawn:[200,240],obj:"Em casa, no celular: abra o Badoo",target:[330,212,"📱 Abrir o Badoo"],phone:[330,150],...CASA,pre:[["Pedro","Mais um dia mexendo no celular... espera. Quem é ela?"]],chat:{head:"💜 Rebeca · Badoo",her:["Oi! Vi seu perfil e resolvi chamar 😊","Eu sou a Rebeca"],choices:[["Oi, Rebeca! Eu sou o Pedro. Que bom que você chamou ♥",1],["Oi! Seu sorriso me chamou atenção na hora",1]],after:["Haha, obrigada! Me conta de você?"]}},
+{nome:"2 · Quem é ela",bg:"quartoRebeca",charH:108,who:"rebeca",spawn:[210,240],obj:"No quarto rosa da Rebeca: responda o Pedro",target:[290,212,"📱 Responder o Pedro"],phone:[290,150],floor:[165,258],bounds:[20,460],solids:[[10,145,150,60],[255,140,70,45],[390,80,70,125]],pre:[["Rebeca","Ele respondeu! Vou contar quem eu sou de verdade."]],chat:{head:"💜 Pedro · Badoo",her:["Me conta de você, Rebeca"],choices:[["Faço Biomedicina e Educação Física 🔬💪",1],["Sou a Rebeca, estudo Biomedicina e Educação Física",1]],after:["Duas faculdades? Você é incrível. Eu faço TI: Cibersegurança e ADS, e sou formado em Teologia"]}},
+{nome:"3 · Biomedicina",bg:"lab",charH:104,who:"rebeca",spawn:[110,240],obj:"Na faculdade: vá até a bancada do laboratório",target:[240,224,"🔬 Ver o microscópio"],floor:[205,258],bounds:[28,452],solids:[[60,150,360,50]],pre:[["Rebeca","Biomedicina é minha paixão: laboratório, exame, cuidado com as pessoas."]],dlg:[["Rebeca","Um dia você vem conhecer meu mundo, Pedro."],["Pedro","Quero conhecer tudo que faz parte de você."]]},
+{nome:"4 · Educação Física",bg:"academia",charH:94,who:"rebeca",spawn:[240,244],obj:"Na academia: pegue os pesos e treine",target:[110,218,"💪 Treinar"],floor:[150,258],bounds:[28,452],solids:[[20,120,130,55],[400,110,70,70]],pre:[["Rebeca","E Educação Física é o outro lado: corpo, saúde e disciplina."]],dlg:[["Rebeca","Treino feito! Agora sim, pronta pra conversar com ele."],["Pedro","Você cuida de todo mundo. Quem cuida de você?"]]},
+{nome:"5 · O mundo do Pedro",bg:"ti",charH:108,who:"pedro",spawn:[200,240],obj:"No computador: conte pra Rebeca quem você é",target:[320,212,"💻 Conversar com ela"],phone:[320,150],floor:[175,258],bounds:[20,460],solids:[[10,150,135,55],[270,145,100,45],[405,75,65,130]],pre:[["Pedro","Cibersegurança, ADS e Teologia. Minha cabeça vive em três mundos."]],chat:{head:"💜 Rebeca · Badoo",her:["E você, Pedro? Me conta tudo"],choices:[["Faço Cibersegurança e ADS, e sou formado em Teologia",1],["TI de dia, fé e estudo sempre. Esse sou eu",1]],after:["Amei. A gente precisa se conhecer pessoalmente, né?"]}},
+{nome:"6 · Combinamos!",bg:"cidade",charH:108,who:"pedro",npc:"rebeca",npcPos:[360,238],spawn:[80,240],obj:"Na cidade: encontre a Rebeca pessoalmente",target:[322,240,"♥ Encontrar a Rebeca"],floor:[205,262],bounds:[24,456],outdoor:true,leaves:true,solids:[[0,0,480,160],[235,130,110,75],[45,175,70,35]],pre:[["Pedro","Combinamos. Hoje eu vejo ela de verdade, sem tela."]],dlg:[["Rebeca","Pedro! Você é ainda mais bonito pessoalmente."],["Pedro","E você, Rebeca... a foto não fazia justiça."]]},
+{nome:"7 · Comer juntos",bg:"restaurante",charH:104,who:"pedro",follow:"rebeca",spawn:[110,238],obj:"No restaurante: sente com a Rebeca",target:[240,218,"🍽️ Sentar juntos"],floor:[200,258],bounds:[26,454],solids:[[70,150,80,45],[205,155,75,45],[375,140,95,60]],sit:[222,208,258,208],bubble:true,pre:[["Pedro","Primeiro encontro: comer juntos e conversar sem pressa."]],dlg:[["Rebeca","Adorei sair com você, Pedro."],["Pedro","Então esse é só o primeiro de muitos."]]},
+{nome:"8 · Conhecer de verdade",bg:"motel",charH:108,who:"pedro",follow:"rebeca",spawn:[120,242],obj:"Quarto bonito e tranquilo: converse com a Rebeca",target:[300,234,"💬 Conversar"],floor:[215,258],bounds:[36,444],solids:[[35,145,170,65],[340,135,110,55],[400,185,65,40]],bubble:true,fade:true,pre:[["Rebeca","Quero te conhecer de verdade, sem pressa e com carinho."]],dlg:[["Pedro","Aqui a gente só conversa, ri e se conhece. No seu tempo, Rebeca."],["Rebeca","É por isso que eu confio em você. ♥"],["Pedro","Amanheceu... café da manhã juntos?"]]},
+{nome:"9 · Minha casa",bg:"casaPedro",charH:106,who:"rebeca",npc:"pedro",npcPos:[300,232],spawn:[130,242],obj:"Na casa do Pedro: converse com ele",target:[262,238,"💬 Conversar com o Pedro"],floor:[210,258],bounds:[20,460],solids:[[55,155,90,50],[320,155,110,55],[410,150,65,65]],bubble:true,pre:[["Rebeca","Então essa é sua casa... adorei conhecer seu cantinho."]],dlg:[["Pedro","Minha casa é sua casa agora, Rebeca."],["Rebeca","Cuidado, que eu fico. ♥"]]},
+{nome:"10 · Presentes pra ela",bg:"floricultura",charH:104,who:"pedro",follow:"rebeca",spawn:[150,242],obj:"Entregue os presentes: flores, ursinho e mimos",target:[320,236,"💐 Entregar os presentes"],floor:[215,258],bounds:[28,452],solids:[[0,60,480,110],[365,160,100,55],[20,150,110,60]],gift:true,bubble:true,pre:[["Pedro","Remédio que ela queria, rosas, lírios, maquiagem, cílios, unhas e um ursinho. Ela merece."]],dlg:[["Rebeca","Pedro! Rosas, lírios, ursinho... você lembrou de tudo!"],["Pedro","Quem ama, cuida dos detalhes."],["Rebeca","Você cuida de mim como ninguém. ♥"]]},
+{nome:"11 · Praia (extra)",bg:"praia",charH:96,who:"pedro",follow:"rebeca",spawn:[120,246],obj:"Fase extra: caminhe pela orla com a Rebeca",target:[205,234,"🌅 Ver o pôr do sol juntos"],floor:[190,260],bounds:[24,456],outdoor:true,birds:true,solids:[[250,60,230,95],[20,90,60,110],[150,140,70,45]],sit:[186,224,220,224],bubble:true,final:true,pre:[["Rebeca","Praia com você... nossa história só está começando."]],dlg:[["Pedro","Do Badoo pra vida, Rebeca."],["Rebeca","E que continue assim: juntos, sempre. ♥"]]}
 ];
 let fase=0,hearts=0,playing=false,paused=false,started=false,dlgQueue=[],dlgCb=null,chatState=null,done=false,sitting=false,sitAnim=null,bubbleLine=null;
-const P={x:120,y:215,dir:'F',moving:false,dist:0},F={x:80,y:225,dir:'F',dist:0,moving:false},NPC={x:300,y:240,dir:'L',dist:0,moving:false};
+const P={x:120,y:215,dir:'F',moving:false,dist:0,blend:0},F={x:80,y:225,dir:'F',dist:0,moving:false,blend:0},NPC={x:300,y:240,dir:'L',dist:0,moving:false,blend:0};
 const keys={},joy={x:0,y:0};const $=id=>document.getElementById(id);
 const DIRN={F:'frente',B:'costas',L:'esquerda',R:'direita'};
-function sprImg(who,o){const base=who+DIRN[o.dir];if(o.moving)return IMG[base+(Math.floor(o.dist/9.5)%4)]||IMG[base];return IMG[base]}
+function sprImg(who,o){const base=who+DIRN[o.dir];if(o.moving)return IMG[base+(Math.floor(o.dist/16)%4)]||IMG[base];return IMG[base]}
+/* Andada contínua (dinâmica da Ayla): pernas recortadas girando no quadril,
+   fase amarrada à distância REAL percorrida (ciclo = 0,66x a altura, passada
+   medida no sprite de lado) = pé acompanha o chão, zero deslize; tronco com
+   bob/inclinação/balanço e braços pelo ciclo de 4 frames; parar = idle neutro. */
+const WALK_CACHE={};
+function walkerParts(who,dir){
+ const key=who+dir;if(WALK_CACHE[key])return WALK_CACHE[key];
+ const base=who+DIRN[dir],im=IMG[base+'0'];if(!im||!im.complete||!im.naturalWidth)return null;
+ const W=im.naturalWidth,H=im.naturalHeight,side=(dir==='L'||dir==='R');
+ const hipY=Math.round(H*0.655),upperY=Math.round(H*(who==='rebeca'&&!side?0.75:0.705));
+ const cut=(src,x0,y0,x1,y1)=>{const c=document.createElement('canvas');c.width=Math.max(1,x1-x0);c.height=Math.max(1,y1-y0);
+  c.getContext('2d').drawImage(src,x0,y0,x1-x0,y1-y0,0,0,x1-x0,y1-y0);
+  return{c,x:x0/W,y:y0/H,w:(x1-x0)/W,h:(y1-y0)/H}};
+ const mid=Math.round(W*0.5),uppers=[];
+ for(let fr=0;fr<4;fr++){const fi=IMG[base+fr];uppers.push(fi&&fi.complete&&fi.naturalWidth?cut(fi,0,0,fi.naturalWidth,Math.round(fi.naturalHeight*(upperY/H))):cut(im,0,0,W,upperY))}
+ const parts={W,H,side,hip:hipY/H,uppers,
+  legA:cut(im,0,hipY,mid+Math.round(W*0.06),H),
+  legB:cut(im,mid-Math.round(W*0.06),hipY,W,H)};
+ return WALK_CACHE[key]=parts}
+function walkPhase(o,hh){return o.dist/(0.66*hh)*Math.PI*2}
 function showDlg(lines,cb){dlgQueue=lines.slice();dlgCb=cb||null;nextDlg()}
 function nextDlg(){const f=FASES[fase];
  if(!dlgQueue.length){$('dlg').style.display='none';bubbleLine=null;const c=dlgCb;dlgCb=null;if(c)c();return}
@@ -88,8 +108,8 @@ function nextDlg(){const f=FASES[fase];
 $('dlg').onclick=()=>{if(playing)nextDlg()};
 function startFase(i){fase=i;done=false;sitting=false;sitAnim=null;bubbleLine=null;paused=false;started=true;$('fade').style.opacity=0;
  const f=FASES[i];P.x=f.spawn[0];P.y=f.spawn[1];P.dir='F';P.moving=false;P.dist=0;F.dir='F';F.moving=false;F.dist=0;
- F.x=f.spawn[0]-44;F.y=f.spawn[1]+4;
- for(const[ox,oy]of[[-44,4],[44,4],[0,28],[-36,24],[36,24],[-54,-6],[54,-6],[0,-30]]){if(canStand(f.spawn[0]+ox,f.spawn[1]+oy)){F.x=f.spawn[0]+ox;F.y=f.spawn[1]+oy;break}}
+ F.x=f.spawn[0]-58;F.y=f.spawn[1]+4;
+ for(const[ox,oy]of[[-58,4],[58,4],[0,34],[-48,28],[48,28],[-68,-6],[68,-6],[0,-36]]){if(canStand(f.spawn[0]+ox,f.spawn[1]+oy)){F.x=f.spawn[0]+ox;F.y=f.spawn[1]+oy;break}}
  if(f.npc){NPC.x=f.npcPos[0];NPC.y=f.npcPos[1];NPC.dir='L'}
  $('obj').textContent='Fase '+f.nome+' · '+f.obj;$('hearts').textContent=hearts;
  ['menu','phases','end'].forEach(id=>$(id).style.display='none');$('continueBtn').style.display='none';playing=true;setVideo(f.bg);
@@ -106,8 +126,8 @@ function openChat(c,cb){chatState={c,cb};$('chatHead').textContent=c.head;$('cha
  const reply=()=>{if(paused){setTimeout(reply,300);return}c.after.forEach(a=>addMsg(a,'her'));const b2=document.createElement('button');b2.className='choice';b2.textContent='Continuar ▸';b2.onclick=()=>{$('chat').style.display='none';chatState=null;cb()};$('choices').appendChild(b2)};setTimeout(reply,600)};$('choices').appendChild(b)})}
 function addMsg(t,cls){const d=document.createElement('div');d.className='msg '+cls;d.textContent=t;$('msgs').appendChild(d);$('msgs').scrollTop=1e9}
 function canStand(x,y){const f=FASES[fase];
- if(x<f.bounds[0]||x>f.bounds[1]||y<f.floor[0]||y>f.floor[1])return false;
- for(const s of f.solids){if(x>s[0]-5&&x<s[0]+s[2]+5&&y>s[1]-3&&y<s[1]+s[3]+6)return false}
+ if(x<Math.max(f.bounds[0],28)||x>Math.min(f.bounds[1],452)||y<f.floor[0]||y>f.floor[1])return false;
+ for(const s of f.solids){if(x>s[0]-13&&x<s[0]+s[2]+13&&y>s[1]-3&&y<s[1]+s[3]+8)return false}
  return true}
 function validNear(x,y){if(canStand(x,y))return[x,y];
  for(let r=12;r<=72;r+=12)for(let a=0;a<8;a++){const nx=x+Math.cos(a*Math.PI/4)*r,ny=y+Math.sin(a*Math.PI/4)*r;if(canStand(nx,ny))return[nx,ny]}return null}
@@ -120,23 +140,45 @@ function move(dt){let dx=joy.x,dy=joy.y;
  if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
  const m=Math.hypot(dx,dy);
  if(m>0.15&&!dlgQueue.length&&!bubbleLine&&!chatState&&!sitAnim){dx/=Math.max(m,1);dy/=Math.max(m,1);
-  P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'F':'B');moveActor(P,dx,dy,84,dt)}else P.moving=false;
+  P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'F':'B');moveActor(P,dx,dy,96,dt)}else P.moving=false;
  const f=FASES[fase];
- if(f.follow&&!sitting&&!sitAnim){const back={F:[38,2],B:[-38,2],L:[36,10],R:[-36,10]}[P.dir];
+ if(f.follow&&!sitting&&!sitAnim){const back={F:[54,2],B:[-54,2],L:[52,12],R:[-52,12]}[P.dir];
   let tx=P.x+back[0],ty=P.y+back[1];
   if(!canStand(tx,ty)){const v=validNear(tx,ty);if(v){tx=v[0];ty=v[1]}else{tx=F.x;ty=F.y}}
   const d=Math.hypot(tx-F.x,ty-F.y);
-  if(d>10){F.dir=Math.abs(tx-F.x)>Math.abs(ty-F.y)?(tx>F.x?'R':'L'):(ty>F.y?'F':'B');moveActor(F,(tx-F.x)/d,(ty-F.y)/d,Math.min(96,40+d*1.6),dt)}
+  if(d>14){F.dir=Math.abs(tx-F.x)>Math.abs(ty-F.y)?(tx>F.x?'R':'L'):(ty>F.y?'F':'B');moveActor(F,(tx-F.x)/d,(ty-F.y)/d,Math.min(118,46+d*1.7),dt)}
   else{F.moving=false;F.dir=P.x>F.x?'R':'L'}}
  if(f.npc)NPC.dir=P.x<NPC.x?'L':'R'}
-function nearTarget(){const t=FASES[fase].target;return Math.hypot(P.x-t[0],P.y-t[1])<54}
+function nearTarget(){const t=FASES[fase].target;return Math.hypot(P.x-t[0],P.y-t[1])<72}
 function drawWalker(who,o){const f=FASES[fase];
- ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(o.x,o.y+3,12,4.5,0,0,7);ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(o.x,o.y+4,23,7,0,0,7);ctx.fill();
  if(sitting&&f.sit&&(o===P||o===F)){const isP=o===P,sx=isP?f.sit[0]:f.sit[2],sy=isP?f.sit[1]:f.sit[3];
   const im=IMG[who+(who==='rebeca'?'sentada':'sentado')];
-  if(im&&im.complete){const hh=46,w=hh*im.width/im.height;ctx.drawImage(im,sx-w/2,sy-hh+8,w,hh)}return}
- const im=sprImg(who,o);
- if(im&&im.complete&&im.naturalWidth){const hh=who==='rebeca'?50:56,w=hh*im.width/im.height;ctx.drawImage(im,o.x-w/2,o.y-hh+2,w,hh)}}
+  if(im&&im.complete){const hh=(f.charH||104)*(who==='rebeca'?0.70:0.78),w=hh*im.width/im.height;ctx.drawImage(im,sx-w/2,sy-hh+10,w,hh)}return}
+ const hh=(f.charH||104)*(who==='rebeca'?0.89:1),parts=walkerParts(who,o.dir);
+ if(!parts){const im=sprImg(who,o);if(im&&im.complete&&im.naturalWidth){const w=hh*im.width/im.height;ctx.drawImage(im,o.x-w/2,o.y-hh+2,w,hh)}return}
+ const w=hh*parts.W/parts.H,blend=o.blend||0,ph=walkPhase(o,hh);
+ const bob=blend>0.01?-Math.abs(Math.sin(ph))*hh*0.021*blend:Math.sin(t0*2.1+(who==='rebeca'?1.3:0))*0.7;
+ const k=0.5+(((1-Math.cos(ph))/2)-0.5)*blend;
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.translate(o.x,o.y+2);
+ const drawPart=(part,ang,lift,px)=>{ctx.save();ctx.translate(px,-hh+parts.hip*hh+bob);ctx.rotate(ang);
+  ctx.drawImage(part.c,(part.x-0.5)*w-px,(part.y-parts.hip)*hh-lift,part.w*w,part.h*hh);ctx.restore()};
+ if(parts.side){const sgn=o.dir==='R'?1:-1,swing=1.18,lift=Math.sin(Math.PI*k)*hh*0.02*blend;
+  const back=o.dir==='R'?parts.legA:parts.legB,front=o.dir==='R'?parts.legB:parts.legA;
+  drawPart(back,-sgn*swing*k, lift,-sgn*w*0.02);
+  drawPart(front, sgn*swing*k, lift*0.55, sgn*w*0.02);
+ }else{
+  const liftA=Math.max(0,Math.sin(ph))*hh*0.035*blend,liftB=Math.max(0,-Math.sin(ph))*hh*0.035*blend;
+  drawPart(parts.legA,0.06*Math.sin(ph)*blend,liftA,-w*0.10);
+  drawPart(parts.legB,-0.06*Math.sin(ph)*blend,liftB,w*0.10);
+ }
+ const upper=parts.uppers[blend>0.25?Math.floor(ph/(Math.PI/2))%4:0];
+ ctx.save();
+ if(parts.side){const sgn=o.dir==='R'?1:-1;ctx.translate(0,-hh+bob);ctx.rotate(sgn*(0.045*blend+0.018*Math.sin(ph*2)*blend))}
+ else{ctx.translate(Math.sin(ph)*1.3*blend,-hh+bob);ctx.rotate(Math.sin(ph)*0.026*blend)}
+ ctx.drawImage(upper.c,-w/2,0,w,upper.h*hh);ctx.restore();
+ ctx.restore()}
 function drawPhone(x,y){const bobY=Math.sin(t0*4)*1.6;ctx.save();ctx.translate(x,y+bobY);
  ctx.strokeStyle='rgba(231,84,128,'+(0.55+0.35*Math.sin(t0*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,15+3*Math.sin(t0*5),0,7);ctx.stroke();
  ctx.fillStyle='#111';ctx.beginPath();ctx.roundRect(-6,-11,12,22,3);ctx.fill();ctx.fillStyle='#e9d5ff';ctx.fillRect(-4,-8,8,15);
@@ -160,7 +202,7 @@ function drawBubble(){if(!bubbleLine)return;const f=FASES[fase],[name,text]=bubb
  const words=text.split(' '),lines=[];let line='';
  for(const w of words){if(ctx.measureText(line+' '+w).width>maxW){lines.push(line);line=w}else line=line?line+' '+w:w}
  lines.push(line);const lh=fs*1.35,bw=Math.max(...lines.map(l=>ctx.measureText(l).width))+12,bh=lines.length*lh+fs+10;
- const vx=VIEWX_CUR,vw=Math.min(VW,VIEWW_CUR);let bx=Math.max(vx+5,Math.min(vx+vw-bw-5,anchor.x-bw/2)),by=Math.max(6,anchor.y-62-bh);
+ const vx=VIEWX_CUR,vw=Math.min(VW,VIEWW_CUR);let bx=Math.max(vx+5,Math.min(vx+vw-bw-5,anchor.x-bw/2)),by=Math.max(6,anchor.y-(f.charH||104)-16-bh);
  ctx.fillStyle='#fff7ee';ctx.strokeStyle='#7a2448';ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,8);ctx.fill();ctx.stroke();
  const tx=Math.max(bx+8,Math.min(bx+bw-8,anchor.x));
  ctx.beginPath();ctx.moveTo(tx-5,by+bh-1);ctx.lineTo(tx+5,by+bh-1);ctx.lineTo(tx,by+bh+8);ctx.closePath();ctx.fill();ctx.stroke();
@@ -169,29 +211,32 @@ function drawBubble(){if(!bubbleLine)return;const f=FASES[fase],[name,text]=bubb
 let last=0,t0=0,VIEWW_CUR=480,VIEWX_CUR=0;
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000||0,0.04);last=ts;if(playing||!started)t0+=dt;
 if(!W)resize();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1c0a16';ctx.fillRect(0,0,W,H);
-const sc=Math.max(W/VW,H/VH),viewW=W/sc;VIEWW_CUR=Math.min(VW,viewW);let camX=0;
+const portrait=W<H,sc=portrait?W/228:Math.max(W/VW,H/VH),viewW=W/sc;VIEWW_CUR=Math.min(VW,viewW);let camX=0;
 if(viewW<VW)camX=Math.max(0,Math.min(VW-viewW,P.x-viewW/2));VIEWX_CUR=camX;
-const ox=(W-VW*sc)/2+(viewW<VW?-camX*sc+(VW-viewW)*sc/2:0),oy=(H-VH*sc)/2;ctx.translate(ox,oy);ctx.scale(sc,sc);
-const f=FASES[fase],bg=IMG[f.bg];if(videoOn&&VIDEOS[f.bg]&&VID.readyState>=2&&VID.dataset.bg===f.bg)ctx.drawImage(VID,0,0,VW,VH);else if(bg&&bg.complete)ctx.drawImage(bg,0,0,VW,VH);
+const ox=(W-VW*sc)/2+(viewW<VW?-camX*sc+(VW-viewW)*sc/2:0),oy=portrait?Math.max(0,(H-VH*sc)*0.52):(H-VH*sc)/2;
+const f=FASES[fase],bg=IMG[f.bg];
+if(portrait&&bg&&bg.complete){const bs=Math.max(W/VW,H/VH);ctx.globalAlpha=.68;ctx.drawImage(bg,(W-VW*bs)/2,(H-VH*bs)/2,VW*bs,VH*bs);ctx.globalAlpha=1;ctx.fillStyle='rgba(24,6,18,.46)';ctx.fillRect(0,0,W,H)}
+ctx.translate(ox,oy);ctx.scale(sc,sc);if(videoOn&&VIDEOS[f.bg]&&VID.readyState>=2&&VID.dataset.bg===f.bg)ctx.drawImage(VID,0,0,VW,VH);else if(bg&&bg.complete)ctx.drawImage(bg,0,0,VW,VH);
 if(f.birds)for(let i=0;i<4;i++){const sp=30+i*11,bx=((t0*sp+i*190)%(VW+160))-80,by=26+i*18+Math.sin(t0*1.8+i*2.1)*9;drawBird(bx,by,0.52+i*0.08,t0*16+i*2.4)}
 if(f.waves)drawWaves();
 if(f.phone)drawPhone(f.phone[0],f.phone[1]);
 if(f.leaves)drawLeaves();
-if(f.gift){const bob=Math.sin(t0*3)*3;if(IMG.buque.complete)ctx.drawImage(IMG.buque,292,168+bob,56,56);if(IMG.cesta.complete)ctx.drawImage(IMG.cesta,352,182-bob,48,48)}
-for(let i=0;i<4;i++){const hx=(i*113+50+Math.sin(t0+i)*8),hy=VH-((t0*16+i*67)%VH);ctx.globalAlpha=.5;if(IMG.coracao.complete)ctx.drawImage(IMG.coracao,hx,hy,15,15);ctx.globalAlpha=1}
+if(f.gift){const bob=Math.sin(t0*3)*3;if(IMG.buque.complete)ctx.drawImage(IMG.buque,298,186+bob,40,40);if(IMG.cesta.complete)ctx.drawImage(IMG.cesta,356,192-bob,36,36)}
+for(let i=0;i<4;i++){const hx=(i*113+50+Math.sin(t0+i)*8),hy=VH-((t0*16+i*67)%VH);ctx.globalAlpha=.5;if(IMG.coracao.complete)ctx.drawImage(IMG.coracao,hx,hy,12,12);ctx.globalAlpha=1}
 const t=f.target,pulse=1+Math.sin(t0*5)*0.18;
 if(playing&&!done){ctx.save();ctx.translate(t[0],t[1]-36);ctx.scale(pulse,pulse);ctx.fillStyle='#e75480';ctx.beginPath();ctx.moveTo(0,14);ctx.lineTo(-10,-4);ctx.lineTo(10,-4);ctx.fill();ctx.restore();
  const dx=t[0]-P.x,dy=t[1]-P.y,dd=Math.hypot(dx,dy);
- if(dd>64){const ang=Math.atan2(dy,dx),ax=P.x+Math.cos(ang)*30,ay=P.y-64+Math.sin(ang)*16+Math.sin(t0*5)*3;
+ if(dd>84){const ang=Math.atan2(dy,dx),ax=P.x+Math.cos(ang)*44,ay=P.y-(f.charH||104)-22+Math.sin(ang)*18+Math.sin(t0*5)*3;
   ctx.save();ctx.translate(ax,ay);ctx.rotate(ang);ctx.fillStyle='#ff2e7e';ctx.strokeStyle='#fff';ctx.lineWidth=0.8;
   ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-7,-8);ctx.lineTo(-2,0);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}}
 if(playing)move(dt);
 if(sitAnim){sitAnim.t+=dt;const k=Math.min(sitAnim.t/0.85,1),e=k*k*(3-2*k);
  P.x=sitAnim.fromP[0]+(f.sit[0]-sitAnim.fromP[0])*e;P.y=sitAnim.fromP[1]+(f.sit[1]-sitAnim.fromP[1])*e;
  F.x=sitAnim.fromF[0]+(f.sit[2]-sitAnim.fromF[0])*e;F.y=sitAnim.fromF[1]+(f.sit[3]-sitAnim.fromF[1])*e;
- P.moving=F.moving=k<1&&playing;P.dist+=dt*60;F.dist+=dt*60;
+ P.moving=F.moving=k<1&&playing;P.dist+=dt*82;F.dist+=dt*74;
  if(k>=1){const c=sitAnim.cb;sitAnim=null;c()}}
 if(sitting&&f.sit){P.x=f.sit[0];P.y=f.sit[1];F.x=f.sit[2];F.y=f.sit[3];P.moving=F.moving=false}
+for(const o of[P,F,NPC]){const tg=(o.moving&&playing)?1:0;o.blend=Math.max(0,Math.min(1,(o.blend||0)+(tg>(o.blend||0)?dt/0.10:-dt/0.14)))}
 const actors=[];if(f.follow)actors.push([f.follow,F]);if(f.npc)actors.push([f.npc,NPC]);actors.push([f.who,P]);
 actors.sort((a,b)=>a[1].y-b[1].y);for(const[who,o]of actors)drawWalker(who,o);
 drawBubble();
@@ -221,7 +266,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{['phases','en
 FASES.forEach((f,i)=>{const b=document.createElement('button');b.className='big ghost';b.textContent=f.nome;b.onclick=()=>{hearts=0;startFase(i)};$('phaseGrid').appendChild(b)});
 $('vidBtn').onclick=()=>{videoOn=!videoOn;$('vidBtn').textContent=videoOn?'🎬':'🖼️';setVideo(FASES[fase].bg)};
 $('pauseBtn').onclick=()=>{if(!playing)return;paused=true;playing=false;$('menu').style.display='flex';$('continueBtn').style.display='block'};
-window.GAME_DEBUG={get state(){return{fase,hearts,playing,near:nearTarget(),x:P.x,y:P.y,fx:F.x,fy:F.y,tx:FASES[fase].target[0],ty:FASES[fase].target[1],dlg:$('dlg').style.display==='block'||!!bubbleLine,bubble:!!bubbleLine,chat:!!chatState,end:$('end').style.display==='flex',dist:Math.round(P.dist),frame:Math.floor(P.dist/9.5)%4,dir:P.dir,paused,sitting,videoOn,vidReady:VID.readyState,vidBg:VID.dataset.bg||null,phases:FASES.length}},
+window.GAME_DEBUG={get state(){return{fase,hearts,playing,near:nearTarget(),x:P.x,y:P.y,fx:F.x,fy:F.y,tx:FASES[fase].target[0],ty:FASES[fase].target[1],dlg:$('dlg').style.display==='block'||!!bubbleLine,bubble:!!bubbleLine,chat:!!chatState,end:$('end').style.display==='flex',dist:Math.round(P.dist),frame:Math.floor(walkPhase(P,(FASES[fase].charH||104))/(Math.PI/2))%4,blend:Math.round((P.blend||0)*100)/100,fblend:Math.round((F.blend||0)*100)/100,phase:Math.round(walkPhase(P,(FASES[fase].charH||104))*100)/100,dir:P.dir,paused,sitting,videoOn,vidReady:VID.readyState,vidBg:VID.dataset.bg||null,phases:FASES.length}},
 start:i=>startFase(i),teleport:()=>{const t=FASES[fase].target;P.x=t[0];P.y=t[1]+14},
 act:()=>$('act').click(),chatPick:()=>{const b=document.querySelector('#choices .choice');if(b)b.click()},
 canStand:(x,y)=>canStand(x,y),setJoy:(dx,dy)=>{joy.x=dx;joy.y=dy},setPos:(x,y)=>{P.x=x;P.y=y},
