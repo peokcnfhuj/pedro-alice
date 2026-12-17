@@ -63,6 +63,86 @@ img.sigilo{width:min(62vw,340px);filter:drop-shadow(0 0 34px #c9a44a66);margin:1
 .fala b{font-family:Cinzel,serif;color:#e6c876;letter-spacing:.12em;font-size:14px}
 .fala p{font-style:italic;font-size:22px;color:#f3e5bf}
 footer{text-align:center;padding:50px 10px 10px;color:#bfa76e;font-size:18px}
+
+/* ALINHAMENTO TOTAL — 17/12/2026 */
+html{-webkit-text-size-adjust:100%}
+body{text-align:center}
+h1,h2,h3,.sub,.enn,.lead,.hint,figcaption,footer{text-wrap:balance}
+p{text-wrap:pretty;overflow-wrap:break-word}
+.kicker{text-indent:.42em}
+.autor{text-indent:.45em}
+.ed{text-indent:.22em}
+.btn{text-indent:.28em;text-align:center;min-width:min(78vw,280px)}
+.lead{max-width:680px;margin-inline:auto;text-align:center}
+.card{margin-inline:auto}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);width:min(720px,100%);margin-inline:auto;align-items:stretch}
+.stat{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:18px 10px}
+.stat b{font-variant-numeric:tabular-nums lining-nums;line-height:1.05}
+.stat span{text-wrap:balance;line-height:1.25}
+.grid{align-items:stretch}
+.feat{height:100%;display:flex;flex-direction:column;text-align:left}
+.feat h3{text-align:left;line-height:1.25}
+.feat p{text-align:justify;hyphens:auto}
+.timeline{max-width:720px}
+.step{align-items:flex-start;text-align:left}
+.step>div:last-child{flex:1;min-width:0}
+.step h3{text-align:left;line-height:1.25;margin-bottom:4px}
+.step p{text-align:justify;hyphens:auto}
+.num{width:68px;flex:0 0 68px;height:46px;border-radius:999px;font-size:17px;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.02em;margin-top:2px}
+.mats{grid-template-columns:repeat(2,1fr);align-items:stretch}
+.mat{height:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.mat h3{min-height:2.5em;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;text-wrap:balance}
+.mat p{text-align:center;text-wrap:balance;line-height:1.35}
+.days{grid-template-columns:repeat(2,1fr);align-items:stretch}
+.day{height:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.day:last-child{grid-column:span 2}
+.day span{text-indent:.18em}
+.day b{font-variant-numeric:tabular-nums lining-nums;line-height:1.1}
+.day p{text-align:center;text-wrap:balance;line-height:1.35;max-width:26ch}
+.fala{text-align:left}
+.fala b{display:block;margin-bottom:6px}
+.fala p{text-align:left}
+.prev figure{text-align:center}
+.prev figcaption{text-indent:.14em;text-align:center;line-height:1.4}
+.hint{text-align:center}
+.chapters{text-align:left;column-fill:balance}
+.chapters li{padding-left:4px;line-height:1.4}
+.chapters li::marker{color:#c9a44a;font-family:Cinzel,serif;font-weight:700}
+footer{text-align:center;line-height:1.6}
+@media(min-width:761px){
+ .stats{grid-template-columns:repeat(4,1fr)}
+ .mats{grid-template-columns:repeat(4,1fr)}
+ .days{grid-template-columns:repeat(7,1fr)}
+ .day:last-child{grid-column:auto}
+ .grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:640px){
+ main{padding-inline:16px}
+ section{padding-top:56px}
+ .card{padding:34px 18px;margin-inline:2px}
+ .chapters{max-width:430px;margin-inline:auto}
+ .feat{padding:22px 20px}
+ .step{gap:14px;padding-inline:2px}
+ .num{width:60px;flex-basis:60px;font-size:16px}
+}
+
+/* LIVRO 3D 360 */
+.book3d-wrap{display:flex;flex-direction:column;align-items:center}
+.scene3d{perspective:1400px;width:min(86vw,430px);height:min(112vw,560px);display:grid;place-items:center;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.scene3d:active{cursor:grabbing}
+.book3d{--bw:min(64vw,300px);--bt:38px;width:var(--bw);aspect-ratio:3/4;position:relative;transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid #b08d3e;background:#050607 center/cover no-repeat;overflow:hidden}
+.face.front{transform:translateZ(calc(var(--bt)/2))}
+.face.back{transform:rotateY(180deg) translateZ(calc(var(--bt)/2))}
+.face.spine{width:var(--bt);left:calc(var(--bt)/-2);right:auto;transform:rotateY(-90deg);background:linear-gradient(90deg,#000,#1a1408 45%,#000);display:flex;align-items:center;justify-content:center}
+.face.spine span{writing-mode:vertical-rl;font-family:Cinzel,serif;font-weight:700;letter-spacing:.24em;font-size:12px;color:#e6c876;text-align:center;white-space:nowrap}
+.face.pages{width:calc(var(--bt) - 4px);left:auto;right:calc((var(--bt) - 4px)/-2);transform:rotateY(90deg);background:repeating-linear-gradient(90deg,#e9dcc0 0 2px,#cbb98f 2px 3px)}
+.face.top,.face.bottom{height:calc(var(--bt) - 4px);top:calc((var(--bt) - 4px)/-2);bottom:auto;transform:rotateX(90deg);background:repeating-linear-gradient(0deg,#e9dcc0 0 2px,#cbb98f 2px 3px)}
+.face.bottom{top:auto;bottom:calc((var(--bt) - 4px)/-2);transform:rotateX(-90deg)}
+.book-shadow{width:min(62vw,300px);height:26px;border-radius:50%;background:radial-gradient(ellipse,rgba(201,164,74,.35),transparent 70%);margin-top:-8px}
+.book-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.book-btns button{background:#0a0c0d;color:#e6c876;border:1px solid #b08d3e;border-radius:999px;padding:11px 20px 11px calc(20px + .18em);font-family:Cinzel,serif;font-weight:700;letter-spacing:.18em;font-size:13px;cursor:pointer;text-align:center}
+.book-btns button:active,.book-btns button.on{background:linear-gradient(180deg,#f0d48a,#a87f2e);color:#171106}
 </style></head><body>
 <canvas id="stars"></canvas><div class="glow"></div>
 <main>
@@ -79,6 +159,32 @@ footer{text-align:center;padding:50px 10px 10px;color:#bfa76e;font-size:18px}
 <div class="stat"><b>49</b><span>capítulos</span></div>
 <div class="stat"><b>26º</b><span>Duque da Goécia</span></div>
 <div class="stat"><b>30</b><span>legiões</span></div>
+</div>
+</section>
+
+
+<section class="reveal" id="livro-3d">
+<div class="kicker">O livro em 3D</div><h2>Gire e veja por todos os lados</h2>
+<p class="lead">Arraste com o dedo ou o mouse para virar o livro em 360 graus — capa, lombada e contracapa da edição atual.</p>
+<div class="book3d-wrap">
+<div class="scene3d" id="scene3d" aria-label="Livro 3D girável: arraste para girar">
+<div class="book3d" id="book3d">
+<div class="face front" id="faceFront"></div>
+<div class="face back" id="faceBack"></div>
+<div class="face spine"><span>RIQUEZA DE BUNE · PEDRO REIS</span></div>
+<div class="face pages"></div>
+<div class="face top"></div>
+<div class="face bottom"></div>
+</div>
+</div>
+<div class="book-shadow"></div>
+<div class="book-btns">
+<button type="button" data-rot="-24">CAPA</button>
+<button type="button" data-rot="90">LOMBADA</button>
+<button type="button" data-rot="180">CONTRACAPA</button>
+<button type="button" id="btnSpin" class="on">GIRAR</button>
+</div>
+<p class="hint">↔ arraste para girar · o giro automático pausa quando você toca</p>
 </div>
 </section>
 
@@ -230,4 +336,33 @@ rs();addEventListener('resize',rs);
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 if(location.hash){const t=document.querySelector(location.hash);if(t){document.documentElement.style.scrollBehavior='auto';document.querySelectorAll('.reveal').forEach(e=>e.classList.add('on'));setTimeout(()=>t.scrollIntoView(),60)}}
-</script></body></html>
+</script>
+<script>
+(function(){
+var capa=document.querySelector('img.capa');
+var contra=document.querySelector('img[alt="Contracapa do livro"]');
+if(capa)document.getElementById('faceFront').style.backgroundImage='url('+capa.src+')';
+if(contra)document.getElementById('faceBack').style.backgroundImage='url('+contra.src+')';
+var scene=document.getElementById('scene3d'),book=document.getElementById('book3d');
+var ry=-24,rx=4,target=null,spin=true,drag=false,lx=0,ly=0,idle=0,visible=false;
+function draw(){book.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)'}
+draw();
+new IntersectionObserver(function(es){visible=es[0].isIntersecting},{threshold:.15}).observe(scene);
+(function anim(){
+ if(!drag&&visible){
+  if(target!==null){var d=((target-ry+540)%360)-180;ry+=d*.08;rx+=(4-rx)*.08;if(Math.abs(d)<.4){ry=target;target=null}}
+  else if(spin&&performance.now()>idle){ry+=.45}
+  draw();
+ }
+ requestAnimationFrame(anim);
+})();
+scene.addEventListener('pointerdown',function(e){drag=true;target=null;lx=e.clientX;ly=e.clientY;scene.setPointerCapture(e.pointerId)});
+scene.addEventListener('pointermove',function(e){if(!drag)return;ry+=(e.clientX-lx)*.55;rx=Math.max(-20,Math.min(20,rx-(e.clientY-ly)*.25));lx=e.clientX;ly=e.clientY;draw()});
+function end(){if(drag){drag=false;idle=performance.now()+2500}}
+scene.addEventListener('pointerup',end);scene.addEventListener('pointercancel',end);
+document.querySelectorAll('.book-btns button[data-rot]').forEach(function(b){b.addEventListener('click',function(){target=parseFloat(b.dataset.rot);idle=performance.now()+4000})});
+var bs=document.getElementById('btnSpin');
+bs.addEventListener('click',function(){spin=!spin;bs.classList.toggle('on',spin);idle=0});
+})();
+</script>
+</body></html>
