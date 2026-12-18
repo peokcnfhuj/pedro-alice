@@ -91,7 +91,7 @@ function walkerParts(who,dir){
  const key=who+dir;if(WALK_CACHE[key])return WALK_CACHE[key];
  const base=who+DIRN[dir],im=IMG[base+'0'];if(!im||!im.complete||!im.naturalWidth)return null;
  const W=im.naturalWidth,H=im.naturalHeight,side=(dir==='L'||dir==='R');
- const hipY=Math.round(H*0.655),upperY=Math.round(H*(who==='rebeca'&&!side?0.75:0.705));
+ const hipY=Math.round(H*0.655),upperY=Math.round(H*0.76);
  const cut=(src,x0,y0,x1,y1)=>{const c=document.createElement('canvas');c.width=Math.max(1,x1-x0);c.height=Math.max(1,y1-y0);
   c.getContext('2d').drawImage(src,x0,y0,x1-x0,y1-y0,0,0,x1-x0,y1-y0);
   return{c,x:x0/W,y:y0/H,w:(x1-x0)/W,h:(y1-y0)/H}};
@@ -143,13 +143,13 @@ function move(dt){let dx=joy.x,dy=joy.y;
  if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
  const m=Math.hypot(dx,dy);
  if(m>0.15&&!dlgQueue.length&&!bubbleLine&&!chatState&&!sitAnim){dx/=Math.max(m,1);dy/=Math.max(m,1);
-  P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'F':'B');moveActor(P,dx,dy,96,dt)}else P.moving=false;
+  P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'F':'B');moveActor(P,dx,dy,80,dt)}else P.moving=false;
  const f=FASES[fase];
  if(f.follow&&!sitting&&!sitAnim){const back={F:[36,2],B:[-36,2],L:[35,8],R:[-35,8]}[P.dir];
   let tx=P.x+back[0],ty=P.y+back[1];
   if(!canStand(tx,ty)){const v=validNear(tx,ty);if(v){tx=v[0];ty=v[1]}else{tx=F.x;ty=F.y}}
   const d=Math.hypot(tx-F.x,ty-F.y);
-  if(d>14){F.dir=Math.abs(tx-F.x)>Math.abs(ty-F.y)?(tx>F.x?'R':'L'):(ty>F.y?'F':'B');moveActor(F,(tx-F.x)/d,(ty-F.y)/d,Math.min(118,46+d*1.7),dt)}
+  if(d>14){F.dir=Math.abs(tx-F.x)>Math.abs(ty-F.y)?(tx>F.x?'R':'L'):(ty>F.y?'F':'B');moveActor(F,(tx-F.x)/d,(ty-F.y)/d,Math.min(100,40+d*1.5),dt)}
   else{F.moving=false;F.dir=P.x>F.x?'R':'L'}}
  if(f.npc)NPC.dir=P.x<NPC.x?'L':'R'}
 function nearTarget(){const t=FASES[fase].target;return Math.hypot(P.x-t[0],P.y-t[1])<72}
@@ -159,23 +159,44 @@ function drawWalker(who,o){const f=FASES[fase];
   const im=IMG[who+(who==='rebeca'?'sentada':'sentado')];
   if(im&&im.complete){const hh=(f.charH||104)*0.62*(who==='rebeca'?0.70:0.78),w=hh*im.width/im.height;ctx.drawImage(im,sx-w/2,sy-hh+10,w,hh)}return}
  const hh=(f.charH||104)*0.62*(who==='rebeca'?0.89:1);
- /* Andada de verdade: frames inteiros do ciclo (sem recortar perna = sem vão
-    no quadril), frame amarrado à distância real percorrida, bob e inclinação
-    suaves; parado = idle neutro com respiração. */
+ /* Andada igual à da Ayla (correção 18/12 noite): UM sprite-base por direção,
+    pernas recortadas girando CONTÍNUO no quadril, fase amarrada à distância
+    REAL (ciclo completo de 2 passos = 0,72x a altura = passada medida no
+    sprite de lado, pé acompanha o chão sem deslizar). Tronco/braços pelos
+    4 frames por cima do quadril (sobreposição = sem vão), bob na passagem,
+    inclinação p/ frente de lado, balanço lateral de frente/costas, pernas
+    levantando alternadas de frente/costas. Parar: blend volta as pernas à
+    passagem (juntas) e vira idle neutro com respiração. */
  const side=(o.dir==='L'||o.dir==='R'),blend=o.blend||0;
- const stride=hh*0.78,ph=o.dist/stride*Math.PI*2;
- let im;
- if(blend>0.25){const fr=Math.floor(o.dist/(stride/4))%4;im=IMG[who+DIRN[o.dir]+fr]}
- else im=IMG[who+DIRN[o.dir]+(side?'1':'0')];
- if(!im||!im.complete||!im.naturalWidth)im=sprImg(who,o);
- if(!im||!im.complete||!im.naturalWidth)return;
- const w=hh*im.naturalWidth/im.naturalHeight;
- const bob=blend>0.01?-Math.abs(Math.sin(ph))*hh*0.022*blend:Math.sin(t0*2.1+(who==='rebeca'?1.3:0))*0.5;
- const sway=side?0:Math.sin(ph)*1.1*blend;
- const tilt=(side?(o.dir==='R'?1:-1)*0.035*blend:Math.sin(ph)*0.02*blend);
- ctx.save();ctx.imageSmoothingEnabled=false;
- ctx.translate(o.x+sway,o.y+2+bob);ctx.rotate(tilt);
- ctx.drawImage(im,-w/2,-hh,w,hh);ctx.restore()}
+ const cycle=hh*0.72,th=o.dist/cycle*Math.PI*2;
+ const parts=walkerParts(who,o.dir);
+ if(!parts){const im=sprImg(who,o);if(im&&im.complete&&im.naturalWidth){const w=hh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,o.x-w/2,o.y+2-hh,w,hh)}return}
+ const w=hh*parts.W/parts.H;
+ const bob=blend>0.01?-Math.abs(Math.sin(th))*hh*0.032*blend:Math.sin(t0*2.1+(who==='rebeca'?1.3:0))*0.5;
+ const kRaw=(1-Math.cos(th))/2,k=0.5+(kRaw-0.5)*blend;
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.translate(o.x,o.y+2);
+ const drawPart=(part,ang,lift,px)=>{ctx.save();ctx.translate(px,-hh+parts.hip*hh+bob);ctx.rotate(ang);
+  ctx.drawImage(part.c,(part.x-0.5)*w-px,(part.y-parts.hip)*hh-lift,part.w*w,part.h*hh);ctx.restore()};
+ if(side){
+  const sgn=o.dir==='R'?1:-1,swing=1.22;
+  const back=o.dir==='R'?parts.legA:parts.legB,front=o.dir==='R'?parts.legB:parts.legA;
+  const lift=Math.sin(Math.PI*k)*hh*0.03*blend;
+  drawPart(back,-sgn*swing*k,lift,-sgn*w*0.02);
+  drawPart(front,sgn*swing*k,lift*0.55,sgn*w*0.02);
+ }else{
+  const liftA=Math.max(0,Math.sin(th))*hh*0.06*blend,liftB=Math.max(0,-Math.sin(th))*hh*0.06*blend;
+  drawPart(parts.legA,0.05*Math.sin(th)*blend,liftA,-w*0.10);
+  drawPart(parts.legB,-0.05*Math.sin(th)*blend,liftB,w*0.10);
+ }
+ const fr=blend>0.25?Math.floor(o.dist/(cycle/4))%4:(side?1:0);
+ const upper=parts.uppers[fr]||parts.uppers[0];
+ ctx.save();
+ ctx.translate(side?0:Math.sin(th)*hh*0.021*blend,-hh+bob);
+ ctx.rotate(side?sgnTilt(o,blend,th):Math.sin(th)*0.022*blend);
+ ctx.drawImage(upper.c,-w/2,0,upper.w*w,upper.h*hh);
+ ctx.restore();ctx.restore()}
+function sgnTilt(o,blend,th){return (o.dir==='R'?1:-1)*(0.045+0.02*Math.sin(th*2))*blend}
 function drawPhone(x,y){const bobY=Math.sin(t0*4)*1.6;ctx.save();ctx.translate(x,y+bobY);
  ctx.strokeStyle='rgba(231,84,128,'+(0.55+0.35*Math.sin(t0*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,15+3*Math.sin(t0*5),0,7);ctx.stroke();
  ctx.fillStyle='#111';ctx.beginPath();ctx.roundRect(-6,-11,12,22,3);ctx.fill();ctx.fillStyle='#e9d5ff';ctx.fillRect(-4,-8,8,15);
