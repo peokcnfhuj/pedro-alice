@@ -116,11 +116,12 @@ function walkerParts(who,dir){
  const parts={W,H,side,uppers,pelvis:clip(side?cfg.sidePelvis:cfg.frontPelvis),
   hipX:(side?(mir?cfg.w0-cfg.hipSide:cfg.hipSide):mid)*sx,hipY};
  if(side){
-  const legRaw=clip(cfg.sideLeg),near=document.createElement('canvas');near.width=W;near.height=H;
-  const g=near.getContext('2d');g.translate(parts.hipX,hipY);g.rotate(sgn*cfg.straight);g.drawImage(legRaw,-parts.hipX,-hipY);
-  const far=document.createElement('canvas');far.width=W;far.height=H;const fg=far.getContext('2d');
-  fg.drawImage(near,0,0);fg.globalCompositeOperation='source-atop';fg.fillStyle='rgba(8,10,38,0.42)';fg.fillRect(0,0,W,H);
-  parts.legNear=near;parts.legFar=far;
+  /* Dinâmica EXATA da Ayla (correção 18/12 20:51, pernas finas): cada perna é
+     a METADE do sprite em passada (grossura original da calça, sem recorte
+     estreito nem endireitar), girando no quadril até trocar de lado.
+     legBack=metade de trás, legFront=metade da frente (coords canônicas). */
+  parts.legBack=clip([[0,cfg.hipY-14],[mid+7,cfg.hipY-14],[mid+7,220],[0,220]]);
+  parts.legFront=clip([[mid-7,cfg.hipY-14],[cfg.w0,cfg.hipY-14],[cfg.w0,220],[mid-7,220]]);
  }else{
   parts.legA=clip([[8,140],[mid+5,140],[mid+3,220],[8,220]]);
   parts.legB=clip([[mid-5,140],[cfg.w0-8,140],[cfg.w0-8,220],[mid-3,220]]);
@@ -191,17 +192,20 @@ function drawWalker(who,o){const f=FASES[fase];
  if(!parts){const im=sprImg(who,o);if(im&&im.complete&&im.naturalWidth){const w=hh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,o.x-w/2,o.y+2-hh,w,hh)}return}
  const w=hh*parts.W/parts.H;
  /* corpo desce nas passadas extremas p/ o pé plantar (sem flutuar/deslizar) */
- const bodyDy=side?hh*0.273*(1-Math.cos(swing*Math.abs(s)))*0.9*blend:0;
+ const bodyDy=side?hh*0.049*Math.abs(Math.cos(th))*blend:0;
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.translate(o.x,o.y+2+bodyDy);
- const drawLeg=(c,hipPx,ang,dx,lift)=>{const hx=(hipPx[0]/parts.W-0.5)*w,hy=-hh+hipPx[1]/parts.H*hh;
-  ctx.save();ctx.translate(hx+dx,hy-lift);ctx.rotate(ang);ctx.drawImage(c,-w/2-hx,-hh-hy,w,hh);ctx.restore()};
+ /* widen: calça larga — engrossa a perna no eixo dela sem alongar (Ayla legsWide) */
+ const drawLeg=(c,hipPx,ang,dx,lift,wide)=>{const hx=(hipPx[0]/parts.W-0.5)*w,hy=-hh+hipPx[1]/parts.H*hh;
+  ctx.save();ctx.translate(hx+dx,hy-lift);ctx.rotate(ang);ctx.scale(wide||1,1);ctx.drawImage(c,-w/2-hx,-hh-hy,w,hh);ctx.restore()};
  if(side){
-  drawLeg(parts.legFar,[parts.hipX,parts.hipY],sgn*swing*s*blend,-sgn*w*0.045,0);
-  drawLeg(parts.legNear,[parts.hipX,parts.hipY],-sgn*swing*s*blend,sgn*w*0.018,0);
+  /* Ayla: k 0=passada A, .5=passagem juntas, 1=passada B; idle=passagem */
+  const k=0.5+(((1-Math.cos(th))/2)-0.5)*blend,sw=1.22,lift=Math.sin(Math.PI*k)*hh*0.02*blend;
+  drawLeg(parts.legBack,[parts.hipX,parts.hipY],-sgn*sw*k,-sgn*w*0.02,lift,1.38);
+  drawLeg(parts.legFront,[parts.hipX,parts.hipY],sgn*sw*k,sgn*w*0.02,lift*0.55,1.38);
  }else{
-  drawLeg(parts.legA,parts.legHipA,0.05*s*blend,0,Math.max(0,s)*hh*0.045*blend);
-  drawLeg(parts.legB,parts.legHipB,-0.05*s*blend,0,Math.max(0,-s)*hh*0.045*blend);
+  drawLeg(parts.legA,parts.legHipA,0.05*s*blend,0,Math.max(0,s)*hh*0.045*blend,1.3);
+  drawLeg(parts.legB,parts.legHipB,-0.05*s*blend,0,Math.max(0,-s)*hh*0.045*blend,1.3);
  }
  /* pelve + tronco giram juntos no quadril: junção sempre coberta */
  const fr=blend>0.25?Math.floor(o.dist/(cycle/4))%4:(side?1:0);
