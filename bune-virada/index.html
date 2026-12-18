@@ -20,8 +20,10 @@ h1{font-size:clamp(40px,10vw,84px);font-weight:900;margin:14px 0 4px;text-shadow
 .sub{font-size:clamp(22px,5vw,32px);font-style:italic;color:#f3e5bf}
 .ed{display:inline-block;border:1px solid #b08d3e;padding:7px 20px;border-radius:999px;font-family:Cinzel,serif;font-size:14px;letter-spacing:.22em;margin:20px 0 8px;background:#c9a44a14}
 .coverwrap{perspective:1200px;margin:26px auto 8px}
-img.capa{width:min(84vw,470px);display:block;border:1px solid #b08d3e;box-shadow:0 34px 80px #000,0 0 70px #c9a44a33;transform:rotateY(-7deg) rotateX(2deg);transition:transform .6s}
-.coverwrap:hover img.capa{transform:rotateY(0) rotateX(0) scale(1.02)}
+img.capa{width:min(84vw,470px);display:block;border:1px solid #b08d3e;box-shadow:0 34px 80px #000,0 0 70px #c9a44a33;transform:rotateY(-7deg) rotateX(2deg);will-change:transform;cursor:pointer;animation:capaGira 7s ease-in-out infinite alternate}
+@keyframes capaGira{from{transform:rotateY(-13deg) rotateX(2deg)}to{transform:rotateY(11deg) rotateX(2deg)}}
+.coverwrap:active img.capa{animation-play-state:paused}
+.coverwrap:hover img.capa{animation-play-state:paused}
 .btn{display:inline-block;margin-top:28px;background:linear-gradient(180deg,#f0d48a,#a87f2e);color:#171106;font-family:Cinzel,serif;font-weight:900;letter-spacing:.28em;padding:17px 46px;border-radius:999px;text-decoration:none;box-shadow:0 12px 34px #c9a44a44;border:1px solid #e6c876}
 .stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
 .stat{border:1px solid #8a6d2c88;background:linear-gradient(180deg,#ffffff0a,#00000055);padding:16px 22px;min-width:132px}
@@ -29,8 +31,8 @@ img.capa{width:min(84vw,470px);display:block;border:1px solid #b08d3e;box-shadow
 .card{border:1px solid #b08d3e;outline:1px solid #5c4718;outline-offset:5px;background:radial-gradient(ellipse at 50% 0%,#141a1c,#050607 68%);padding:38px 24px;margin:26px 5px;position:relative}
 .card:before,.card:after{content:"✦";position:absolute;color:#c9a44a}.card:before{top:8px;left:12px}.card:after{bottom:8px;right:12px}
 img.arte{width:min(88vw,560px);border:1px solid #8a6d2c;display:block;margin:20px auto;box-shadow:0 24px 60px #000}
-img.sigilo{width:min(62vw,340px);filter:drop-shadow(0 0 34px #c9a44a66);margin:18px auto;display:block;animation:pulse 4s ease-in-out infinite}
-@keyframes pulse{50%{filter:drop-shadow(0 0 54px #c9a44aaa);transform:scale(1.025)}}
+img.sigilo{width:min(62vw,340px);filter:drop-shadow(0 0 34px #c9a44a66);margin:18px auto;display:block;animation:pulse 4s ease-in-out infinite;will-change:transform,opacity}
+@keyframes pulse{50%{opacity:.88;transform:scale(1.025)}}
 .enn{font-size:clamp(24px,6vw,36px);font-style:italic;color:#f3e5bf}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:28px;text-align:left}
 .feat{border:1px solid #8a6d2c88;background:#0a0c0dcc;padding:24px}
@@ -143,6 +145,17 @@ footer{text-align:center;line-height:1.6}
 .book-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
 .book-btns button{background:#0a0c0d;color:#e6c876;border:1px solid #b08d3e;border-radius:999px;padding:11px 20px 11px calc(20px + .18em);font-family:Cinzel,serif;font-weight:700;letter-spacing:.18em;font-size:13px;cursor:pointer;text-align:center}
 .book-btns button:active,.book-btns button.on{background:linear-gradient(180deg,#f0d48a,#a87f2e);color:#171106}
+.scene3d{position:relative}
+.open-invite{position:absolute;left:50%;bottom:2px;transform:translate(-50%,16px) scale(.96);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;z-index:8;background:linear-gradient(180deg,#f0d48a,#a87f2e);color:#171106;border:1px solid #e6c876;border-radius:999px;padding:14px 20px 14px calc(20px + .12em);font-family:Cinzel,serif;font-weight:900;letter-spacing:.12em;font-size:clamp(11.5px,3.6vw,14px);max-width:94vw;cursor:pointer;box-shadow:0 14px 38px #000,0 0 34px #c9a44a55;white-space:nowrap;will-change:transform,opacity}
+.scene3d.stopped .open-invite{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto;animation:convitePulsa 1.8s ease-in-out infinite}
+@keyframes convitePulsa{50%{box-shadow:0 14px 38px #000,0 0 52px #c9a44a99}}
+.face.inside{background:#efe3c2 center/cover no-repeat;transform:translateZ(calc(var(--bt)/2 - 2px))}
+.cover-leaf{position:absolute;inset:0;z-index:6;transform-origin:left center;transform-style:preserve-3d;visibility:hidden;will-change:transform;pointer-events:none}
+.cover-leaf .cl-f,.cover-leaf .cl-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#050607 center/cover no-repeat;border:1px solid #b08d3e;overflow:hidden}
+.cover-leaf .cl-b{transform:rotateY(180deg);background:radial-gradient(ellipse at 50% 40%,#241a08,#070809 75%)}
+.book3d.opening .cover-leaf{visibility:visible}
+.book-shadow{transition:opacity .4s ease,transform .4s ease;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}img.capa,img.sigilo,.scene3d.stopped .open-invite{animation:none}.reveal{animation:none}}
 
 /* LEITOR 3D — LIVRO COMPLETO 71 PÁGINAS */
 .reader-card{border:1px solid #b08d3e;outline:1px solid #5c4718;outline-offset:5px;background:radial-gradient(ellipse at 50% 0%,#171208,#050607 70%);padding:34px 14px 26px;margin:26px 2px;position:relative;overflow:hidden}
@@ -170,6 +183,17 @@ footer{text-align:center;line-height:1.6}
 .reader-bar i{display:block;height:100%;background:linear-gradient(90deg,#a87f2e,#f0d48a);width:1.4%;transition:width .35s}
 .reader-range{width:min(100%,540px);accent-color:#c9a44a;margin-top:14px}
 @media(max-width:640px){.reader-card{padding:28px 8px 22px}.reader-controls button{padding:12px 15px}}
+
+/* ABRIR E LER NO MESMO LUGAR ONDE GIRA — 18/12/2026 */
+#livro-3d .scene3d,#livro-3d .book-shadow,#livro-3d .book-btns,#livro-3d .spin-hint{transition:opacity .38s ease,transform .38s ease}
+#livro-3d.opening-out .scene3d,#livro-3d.opening-out .book-shadow,#livro-3d.opening-out .book-btns,#livro-3d.opening-out .spin-hint{opacity:0;transform:scale(.94);pointer-events:none}
+#livro-3d.reading .scene3d,#livro-3d.reading .book-shadow,#livro-3d.reading .book-btns,#livro-3d.reading .spin-hint{display:none}
+.inline-reader{display:none;width:100%}
+#livro-3d.reading .inline-reader{display:block;animation:readerIn .5s cubic-bezier(.22,.8,.3,1) both}
+@keyframes readerIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+.inline-reader .reader-card{margin-top:6px}
+.reader-close{margin-top:18px;background:linear-gradient(180deg,#f0d48a,#a87f2e)!important;color:#171106!important;border:1px solid #e6c876!important}
+@media(prefers-reduced-motion:reduce){#livro-3d.reading .inline-reader{animation:none}#livro-3d .scene3d,#livro-3d .book-shadow,#livro-3d .book-btns,#livro-3d .spin-hint{transition:none}}
 </style></head><body>
 <canvas id="stars"></canvas><div class="glow"></div>
 <main>
@@ -191,34 +215,31 @@ footer{text-align:center;line-height:1.6}
 
 
 <section class="reveal" id="livro-3d">
-<div class="kicker">O livro em 3D</div><h2>Gire e veja por todos os lados</h2>
-<p class="lead">Arraste com o dedo ou o mouse para virar o livro em 360 graus — capa, lombada e contracapa da edição atual.</p>
+<div class="kicker">O livro em 3D</div><h2>Ele gira — pare com a mão e abra</h2>
+<p class="lead">O livro gira sozinho em 360 graus. Segure com a mão para parar onde quiser, arraste para ver capa, lombada e contracapa — e toque de novo para abrir e ler o livro inteiro aqui mesmo, neste lugar: todas as 71 páginas, da capa à contracapa.</p>
 <div class="book3d-wrap">
-<div class="scene3d" id="scene3d" aria-label="Livro 3D girável: arraste para girar">
+<div class="scene3d" id="scene3d" aria-label="Livro 3D girando: segure para parar, toque para abrir">
 <div class="book3d" id="book3d">
+<div class="face inside" id="faceInside"></div>
 <div class="face front" id="faceFront"></div>
+<div class="cover-leaf" id="coverLeaf"><div class="cl-f" id="coverLeafFront"></div><div class="cl-b"></div></div>
 <div class="face back" id="faceBack"></div>
 <div class="face spine"><span>RIQUEZA DE BUNE · PEDRO REIS</span></div>
 <div class="face pages"></div>
 <div class="face top"></div>
 <div class="face bottom"></div>
 </div>
+<button type="button" class="open-invite" id="openInvite">✦ TOQUE PARA ABRIR O LIVRO</button>
 </div>
-<div class="book-shadow"></div>
+<div class="book-shadow" id="bookShadow"></div>
 <div class="book-btns">
 <button type="button" data-rot="-24">CAPA</button>
 <button type="button" data-rot="90">LOMBADA</button>
 <button type="button" data-rot="180">CONTRACAPA</button>
 <button type="button" id="btnSpin" class="on">GIRAR</button>
 </div>
-<p class="hint">↔ arraste para girar · o giro automático pausa quando você toca</p>
-</div>
-</section>
-
-
-<section class="reveal" id="ler-livro">
-<div class="kicker">Área de leitura</div><h2>Abra o livro e leia inteiro</h2>
-<p class="lead">O livro completo em 3D — todas as 71 páginas, da capa à contracapa. Arraste para virar a página, toque nas laterais ou use os botões. Dê zoom para ler de perto.</p>
+<p class="hint spin-hint">✋ segure para parar o giro · arraste para girar na mão · toque no livro parado para abrir e ler aqui mesmo</p>
+<div class="inline-reader" id="ler-livro" aria-label="Área de leitura: livro completo virando páginas">
 <div class="reader-card" id="readerCard">
 <div class="reader-stage-wrap" id="readerWrap">
 <div class="reader-stage" id="readerStage" aria-label="Livro 3D completo: arraste para virar as páginas">
@@ -237,13 +258,18 @@ footer{text-align:center;line-height:1.6}
 <button type="button" id="readerNext">PRÓXIMA →</button>
 <button type="button" id="readerZoom">ZOOM</button>
 <button type="button" id="readerFull">TELA CHEIA</button>
+<button type="button" id="readerClose" class="reader-close">✕ FECHAR E VOLTAR A GIRAR</button>
 </div>
 <div class="reader-controls">
 <select id="readerIndex" aria-label="Índice do livro"></select>
 </div>
 <p class="hint">↔ arraste para virar · toque na lateral direita para avançar · zoom e arraste para ler de perto</p>
 </div>
+</div>
+</div>
 </section>
+
+
 
 <section class="reveal" id="quem">
 <div class="kicker">Quem é Bune</div><h2>O senhor da riqueza serena</h2>
@@ -387,9 +413,9 @@ footer{text-align:center;line-height:1.6}
 </main>
 <script>
 const c=document.getElementById('stars'),x=c.getContext('2d');let s=[];
-function rs(){c.width=innerWidth;c.height=innerHeight;s=Array.from({length:140},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.4+.3,p:Math.random()*6.28}))}
+function rs(){c.width=innerWidth;c.height=innerHeight;s=Array.from({length:90},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.4+.3,p:Math.random()*6.28}))}
 rs();addEventListener('resize',rs);
-(function loop(t){x.clearRect(0,0,c.width,c.height);for(const a of s){x.globalAlpha=.35+.55*Math.abs(Math.sin(t/1400+a.p));x.fillStyle='#e6c876';x.beginPath();x.arc(a.x,a.y,a.r,0,6.28);x.fill()}requestAnimationFrame(loop)})(0);
+var lastStar=0;(function loop(t){requestAnimationFrame(loop);if(document.hidden||t-lastStar<40)return;lastStar=t;x.clearRect(0,0,c.width,c.height);x.fillStyle='#e6c876';for(const a of s){x.globalAlpha=.35+.55*Math.abs(Math.sin(t/1400+a.p));x.beginPath();x.arc(a.x,a.y,a.r,0,6.28);x.fill()}x.globalAlpha=1})(0);
 const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 if(location.hash){const t=document.querySelector(location.hash);if(t){document.documentElement.style.scrollBehavior='auto';document.querySelectorAll('.reveal').forEach(e=>e.classList.add('on'));setTimeout(()=>t.scrollIntoView(),60)}}
@@ -400,26 +426,100 @@ var capa=document.querySelector('img.capa');
 var contra=document.querySelector('img[alt="Contracapa do livro"]');
 if(capa)document.getElementById('faceFront').style.backgroundImage='url('+capa.src+')';
 if(contra)document.getElementById('faceBack').style.backgroundImage='url('+contra.src+')';
-var scene=document.getElementById('scene3d'),book=document.getElementById('book3d');
-var ry=-24,rx=4,target=null,spin=true,drag=false,lx=0,ly=0,idle=0,visible=false;
-function draw(){book.style.transform='rotateX('+rx+'deg) rotateY('+ry+'deg)'}
-draw();
-new IntersectionObserver(function(es){visible=es[0].isIntersecting},{threshold:.15}).observe(scene);
-(function anim(){
- if(!drag&&visible){
-  if(target!==null){var d=((target-ry+540)%360)-180;ry+=d*.08;rx+=(4-rx)*.08;if(Math.abs(d)<.4){ry=target;target=null}}
-  else if(spin&&performance.now()>idle){ry+=.45}
-  draw();
- }
+var scene=document.getElementById('scene3d'),book=document.getElementById('book3d'),
+invite=document.getElementById('openInvite'),shadow=document.getElementById('bookShadow'),
+leaf3=document.getElementById('coverLeaf'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(capa)document.getElementById('coverLeafFront').style.backgroundImage='url('+capa.src+')';
+var ry=-24,rx=4,target=null,spin=!reduced,drag=false,lx=0,ly=0,visible=false,
+stopped=reduced,opening=false,vel=0,lastMoveT=0,downT=0,downX=0,downY=0,moved=0,wasStopped=false,
+resumeAt=0,lastT=performance.now(),preloaded=false;
+function draw(){book.style.transform='rotateX('+rx.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg)';
+ var c=Math.abs(Math.cos(ry*Math.PI/180));shadow.style.transform='scaleX('+(0.55+0.45*c).toFixed(3)+')';shadow.style.opacity=(0.45+0.55*c).toFixed(3)}
+function setStopped(v){stopped=v;scene.classList.toggle('stopped',v&&!opening);
+ if(v){resumeAt=performance.now()+7000;preloadPages()}}
+function preloadPages(){if(preloaded||(window.__BP&&window.__BP[2])){preloaded=true;setInside();return}
+ preloaded=true;var sc=document.createElement('script');sc.src='livro/paginas-01.js';
+ sc.onload=setInside;document.head.appendChild(sc)}
+function setInside(){if(window.__BP&&window.__BP[2])document.getElementById('faceInside').style.backgroundImage='url('+window.__BP[2]+')'}
+draw();if(stopped)setStopped(true);
+new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible)preloadPages()},{threshold:.15}).observe(scene);
+(function anim(t){
  requestAnimationFrame(anim);
-})();
-scene.addEventListener('pointerdown',function(e){drag=true;target=null;lx=e.clientX;ly=e.clientY;scene.setPointerCapture(e.pointerId)});
-scene.addEventListener('pointermove',function(e){if(!drag)return;ry+=(e.clientX-lx)*.55;rx=Math.max(-20,Math.min(20,rx-(e.clientY-ly)*.25));lx=e.clientX;ly=e.clientY;draw()});
-function end(){if(drag){drag=false;idle=performance.now()+2500}}
-scene.addEventListener('pointerup',end);scene.addEventListener('pointercancel',end);
-document.querySelectorAll('.book-btns button[data-rot]').forEach(function(b){b.addEventListener('click',function(){target=parseFloat(b.dataset.rot);idle=performance.now()+4000})});
+ var dt=Math.min(50,t-lastT);lastT=t;
+ if(!visible||drag||opening||document.hidden)return;
+ if(target!==null){var d=((target-ry+540)%360)-180;ry+=d*Math.min(1,dt*0.008);rx+=(4-rx)*Math.min(1,dt*0.008);
+  if(Math.abs(d)<.35){ry=target;target=null;setStopped(true)}draw();return}
+ if(Math.abs(vel)>0.004){ry+=vel*dt;vel*=Math.pow(0.94,dt/16.7);draw();
+  if(Math.abs(vel)<=0.004){vel=0;setStopped(true)}return}
+ if(stopped){if(spin&&performance.now()>resumeAt)setStopped(false);return}
+ if(spin){ry+=dt*0.026;rx+=(4-rx)*Math.min(1,dt*0.004);draw()}
+})(performance.now());
+function openBook(){
+ if(opening)return;opening=true;scene.classList.remove('stopped');preloadPages();
+ var startRy=ry,startRx=rx,endRy=Math.round(ry/360)*360,t0=performance.now(),dur=reduced?60:560;
+ (function face(t){var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);
+  ry=startRy+(endRy-startRy)*e;rx=startRx*(1-e);draw();
+  if(k<1){requestAnimationFrame(face);return}
+  ry=endRy;rx=0;draw();setInside();
+  document.getElementById('faceFront').style.visibility='hidden';
+  book.classList.add('opening');
+  leaf3.style.transition='none';leaf3.style.transform='translateZ(calc(var(--bt)/2 + 1px)) rotateY(0deg)';
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+   leaf3.style.transition='transform '+(reduced?0.05:1.15)+'s cubic-bezier(.32,.08,.24,1)';
+   leaf3.style.transform='translateZ(calc(var(--bt)/2 + 1px)) rotateY(-168deg)';
+   setTimeout(function(){
+    /* abre NAQUELE lugar onde girava: o palco vira o leitor, sem rolar a pagina */
+    var sec=document.getElementById('livro-3d');
+    sec.classList.add('opening-out');
+    setTimeout(function(){
+     sec.classList.remove('opening-out');sec.classList.add('reading');
+     if(window.__buneOpenReader)window.__buneOpenReader();
+     book.classList.remove('opening');
+     document.getElementById('faceFront').style.visibility='';
+     leaf3.style.transition='none';leaf3.style.transform='translateZ(calc(var(--bt)/2 + 1px)) rotateY(0deg)';
+     opening=false;
+    },reduced?60:380);
+   },reduced?80:980);
+  })});
+ })(performance.now());
+}
+scene.addEventListener('pointerdown',function(e){
+ if(opening||e.target===invite)return;
+ drag=true;target=null;vel=0;moved=0;wasStopped=stopped;
+ downT=performance.now();downX=lx=e.clientX;downY=ly=e.clientY;lastMoveT=downT;
+ setStopped(true);scene.setPointerCapture(e.pointerId)});
+scene.addEventListener('pointermove',function(e){
+ if(!drag)return;var now=performance.now(),dx=e.clientX-lx,dy=e.clientY-ly;
+ moved+=Math.abs(dx)+Math.abs(dy);ry+=dx*.55;
+ rx=Math.max(-20,Math.min(20,rx-dy*.25));
+ if(now>lastMoveT)vel=vel*.6+(dx*.55/(now-lastMoveT))*.4;
+ lx=e.clientX;ly=e.clientY;lastMoveT=now;draw()});
+function endDrag(e){
+ if(!drag)return;drag=false;
+ var dt=performance.now()-downT,tap=moved<12&&dt<450;
+ if(tap&&wasStopped){vel=0;openBook();return}
+ if(tap){vel=0;setStopped(true);return}
+ if(Math.abs(vel)<0.02)vel=0;
+ resumeAt=performance.now()+7000}
+scene.addEventListener('pointerup',endDrag);
+scene.addEventListener('pointercancel',function(){drag=false;vel=0;setStopped(true)});
+invite.addEventListener('pointerdown',function(e){e.stopPropagation()});
+invite.addEventListener('click',function(e){e.stopPropagation();openBook()});
+document.querySelectorAll('.book-btns button[data-rot]').forEach(function(b){
+ b.addEventListener('click',function(){if(opening)return;vel=0;target=parseFloat(b.dataset.rot);scene.classList.remove('stopped')})});
 var bs=document.getElementById('btnSpin');
-bs.addEventListener('click',function(){spin=!spin;bs.classList.toggle('on',spin);idle=0});
+bs.classList.toggle('on',spin);
+bs.addEventListener('click',function(){spin=!spin;bs.classList.toggle('on',spin);
+ if(spin){setStopped(false)}else setStopped(true)});
+window.__buneCloseBook=function(){
+ var sec=document.getElementById('livro-3d');
+ sec.classList.remove('reading','opening-out');
+ opening=false;drag=false;vel=0;target=null;ry=-24;rx=4;draw();
+ spin=true;bs.classList.add('on');setStopped(false);
+};
+if(capa){capa.title='Toque para ver o livro girando e abrir';
+ capa.addEventListener('click',function(){
+  document.getElementById('livro-3d').scrollIntoView({behavior:reduced?'auto':'smooth'})})}
 })();
 </script>
 <script>
@@ -458,6 +558,7 @@ function update(){
   var best=1;chapters.forEach(function(c){if(page>=c[0])best=c[0]});index.value=best;
 }
 function show(p){return ensure(p).then(function(){base.src=src(p);page=p;update();
+  [p+1,p+2].forEach(function(q){if(q<=TOTAL)ensure(q).then(function(){var i=new Image();i.src=src(q);if(i.decode)i.decode().catch(function(){})}).catch(function(){})});
   if(p<TOTAL)ensure(p+1).catch(function(){});if(p>1)ensure(p-1).catch(function(){});
 })}
 function flip(to,dir){
@@ -539,6 +640,26 @@ new IntersectionObserver(function(es){
     show(1).then(function(){loading.classList.remove('on')}).catch(function(){loading.classList.remove('on')})}
 },{rootMargin:'600px'}).observe(stage);
 update();
+var openedOnce=false;
+window.__buneOpenReader=function(){started=true;
+ if(openedOnce){loading.classList.add('on');
+  show(page).then(function(){loading.classList.remove('on')}).catch(function(){loading.classList.remove('on')});return}
+ openedOnce=true;loading.classList.add('on');
+ show(1).then(function(){loading.classList.remove('on');
+  setTimeout(function(){flip(2,1)},320)}).catch(function(){loading.classList.remove('on')})};
+document.getElementById('readerClose').onclick=function(){
+ if(document.fullscreenElement)document.exitFullscreen();
+ if(window.__buneCloseBook)window.__buneCloseBook();
+};
+function openFromHash(){
+ if(location.hash!=='#ler-livro')return;
+ setTimeout(function(){
+  document.getElementById('livro-3d').scrollIntoView({block:'start'});
+  document.getElementById('livro-3d').classList.add('reading');
+  window.__buneOpenReader();
+ },120);
+}
+openFromHash();addEventListener('hashchange',openFromHash);
 })();
 </script>
 </body></html>
