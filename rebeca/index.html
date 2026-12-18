@@ -82,26 +82,52 @@ const P={x:120,y:215,dir:'F',moving:false,dist:0,blend:0},F={x:80,y:225,dir:'F',
 const keys={},joy={x:0,y:0};const $=id=>document.getElementById(id);
 const DIRN={F:'frente',B:'costas',L:'esquerda',R:'direita'};
 function sprImg(who,o){const base=who+DIRN[o.dir];if(o.moving)return IMG[base+(Math.floor(o.dist/16)%4)]||IMG[base];return IMG[base]}
-/* Andada contínua (dinâmica da Ayla): pernas recortadas girando no quadril,
-   fase amarrada à distância REAL percorrida (ciclo = 0,66x a altura, passada
-   medida no sprite de lado) = pé acompanha o chão, zero deslize; tronco com
-   bob/inclinação/balanço e braços pelo ciclo de 4 frames; parar = idle neutro. */
+/* Andada contínua (dinâmica da Ayla, quadril corrigido 18/12 noite):
+   a perna de lado do sprite já nasce em passada; recortamos UMA perna limpa,
+   ENDIREITAMOS ela no quadril e giramos as duas cópias (longe escurecida)
+   ±0,52 rad em oposição, fase amarrada à distância REAL. A pelve (banda do
+   jeans com entalhe) cobre o topo das pernas e gira JUNTO com o tronco:
+   quadril sempre coberto, zero vão, calça inteira em todo o swing.
+   Frente/costas: pernas inteiras levantando alternadas sob a pelve. */
+const WALK_CFG={
+ pedro:{w0:108,upper:163,hipY:160,straight:0.42,
+  sidePelvis:[[30,146],[74,146],[76,164],[63,169],[52,161],[40,169],[31,164]],
+  frontPelvis:[[24,146],[84,146],[84,170],[66,176],[54,165],[42,176],[24,170]],
+  sideLeg:[[48,146],[82,146],[85,180],[90,192],[108,192],[108,220],[60,220],[58,196],[52,172]],hipSide:58},
+ rebeca:{w0:97,upper:160,hipY:156,straight:0.35,
+  sidePelvis:[[32,144],[62,144],[64,162],[54,167],[45,159],[36,167],[32,162]],
+  frontPelvis:[[28,144],[70,144],[70,168],[58,174],[49,163],[40,174],[28,168]],
+  sideLeg:[[42,144],[68,144],[70,178],[76,192],[97,192],[97,220],[52,220],[50,196],[45,170]],hipSide:50}};
 const WALK_CACHE={};
 function walkerParts(who,dir){
  const key=who+dir;if(WALK_CACHE[key])return WALK_CACHE[key];
- const base=who+DIRN[dir],im=IMG[base+'0'];if(!im||!im.complete||!im.naturalWidth)return null;
- const W=im.naturalWidth,H=im.naturalHeight,side=(dir==='L'||dir==='R');
- const hipY=Math.round(H*0.655),upperY=Math.round(H*0.76);
- const cut=(src,x0,y0,x1,y1)=>{const c=document.createElement('canvas');c.width=Math.max(1,x1-x0);c.height=Math.max(1,y1-y0);
-  c.getContext('2d').drawImage(src,x0,y0,x1-x0,y1-y0,0,0,x1-x0,y1-y0);
-  return{c,x:x0/W,y:y0/H,w:(x1-x0)/W,h:(y1-y0)/H}};
- const mid=Math.round(W*0.5),uppers=[];
- for(let fr=0;fr<4;fr++){const fi=IMG[base+fr];uppers.push(fi&&fi.complete&&fi.naturalWidth?cut(fi,0,0,fi.naturalWidth,Math.round(fi.naturalHeight*(upperY/H))):cut(im,0,0,W,upperY))}
- const parts={W,H,side,hip:hipY/H,uppers,
-  legA:cut(im,0,hipY,mid+Math.round(W*0.06),H),
-  legB:cut(im,mid-Math.round(W*0.06),hipY,W,H)};
+ const cfg=WALK_CFG[who],base=who+DIRN[dir],im=IMG[base+'0'];
+ if(!im||!im.complete||!im.naturalWidth)return null;
+ const W=im.naturalWidth,H=im.naturalHeight,side=(dir==='L'||dir==='R'),sgn=dir==='R'?1:-1;
+ const sx=W/cfg.w0,sy=H/220,mir=dir==='L';
+ const P=poly=>poly.map(([x,y])=>[(mir?cfg.w0-x:x)*sx,y*sy]);
+ const clip=poly=>{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.beginPath();P(poly).forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();g.drawImage(im,0,0);return c};
+ const uppers=[];
+ for(let fr=0;fr<4;fr++){const fi=IMG[base+fr],c=document.createElement('canvas');c.width=W;c.height=H;
+  if(fi&&fi.complete&&fi.naturalWidth)c.getContext('2d').drawImage(fi,0,0,fi.naturalWidth,cfg.upper/220*fi.naturalHeight,0,0,W,cfg.upper*sy);
+  uppers.push(c)}
+ const hipY=cfg.hipY*sy,mid=cfg.w0/2;
+ const parts={W,H,side,uppers,pelvis:clip(side?cfg.sidePelvis:cfg.frontPelvis),
+  hipX:(side?(mir?cfg.w0-cfg.hipSide:cfg.hipSide):mid)*sx,hipY};
+ if(side){
+  const legRaw=clip(cfg.sideLeg),near=document.createElement('canvas');near.width=W;near.height=H;
+  const g=near.getContext('2d');g.translate(parts.hipX,hipY);g.rotate(sgn*cfg.straight);g.drawImage(legRaw,-parts.hipX,-hipY);
+  const far=document.createElement('canvas');far.width=W;far.height=H;const fg=far.getContext('2d');
+  fg.drawImage(near,0,0);fg.globalCompositeOperation='source-atop';fg.fillStyle='rgba(8,10,38,0.42)';fg.fillRect(0,0,W,H);
+  parts.legNear=near;parts.legFar=far;
+ }else{
+  parts.legA=clip([[8,140],[mid+5,140],[mid+3,220],[8,220]]);
+  parts.legB=clip([[mid-5,140],[cfg.w0-8,140],[cfg.w0-8,220],[mid-3,220]]);
+  parts.legHipA=[(mid-14)*sx,hipY];parts.legHipB=[(mid+14)*sx,hipY];
+ }
  return WALK_CACHE[key]=parts}
-function walkPhase(o,hh){return o.dist/(0.66*hh)*Math.PI*2}
+function walkPhase(o,hh){return o.dist/(0.56*hh)*Math.PI*2}
 function showDlg(lines,cb){dlgQueue=lines.slice();dlgCb=cb||null;nextDlg()}
 function nextDlg(){const f=FASES[fase];
  if(!dlgQueue.length){$('dlg').style.display='none';bubbleLine=null;const c=dlgCb;dlgCb=null;if(c)c();return}
@@ -159,44 +185,34 @@ function drawWalker(who,o){const f=FASES[fase];
   const im=IMG[who+(who==='rebeca'?'sentada':'sentado')];
   if(im&&im.complete){const hh=(f.charH||104)*0.62*(who==='rebeca'?0.70:0.78),w=hh*im.width/im.height;ctx.drawImage(im,sx-w/2,sy-hh+10,w,hh)}return}
  const hh=(f.charH||104)*0.62*(who==='rebeca'?0.89:1);
- /* Andada igual à da Ayla (correção 18/12 noite): UM sprite-base por direção,
-    pernas recortadas girando CONTÍNUO no quadril, fase amarrada à distância
-    REAL (ciclo completo de 2 passos = 0,72x a altura = passada medida no
-    sprite de lado, pé acompanha o chão sem deslizar). Tronco/braços pelos
-    4 frames por cima do quadril (sobreposição = sem vão), bob na passagem,
-    inclinação p/ frente de lado, balanço lateral de frente/costas, pernas
-    levantando alternadas de frente/costas. Parar: blend volta as pernas à
-    passagem (juntas) e vira idle neutro com respiração. */
- const side=(o.dir==='L'||o.dir==='R'),blend=o.blend||0;
- const cycle=hh*0.72,th=o.dist/cycle*Math.PI*2;
+ const side=(o.dir==='L'||o.dir==='R'),sgn=o.dir==='R'?1:-1,blend=o.blend||0;
+ const cycle=hh*0.56,th=o.dist/cycle*Math.PI*2,s=Math.sin(th),swing=0.52;
  const parts=walkerParts(who,o.dir);
  if(!parts){const im=sprImg(who,o);if(im&&im.complete&&im.naturalWidth){const w=hh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,o.x-w/2,o.y+2-hh,w,hh)}return}
  const w=hh*parts.W/parts.H;
- const bob=blend>0.01?-Math.abs(Math.sin(th))*hh*0.032*blend:Math.sin(t0*2.1+(who==='rebeca'?1.3:0))*0.5;
- const kRaw=(1-Math.cos(th))/2,k=0.5+(kRaw-0.5)*blend;
+ /* corpo desce nas passadas extremas p/ o pé plantar (sem flutuar/deslizar) */
+ const bodyDy=side?hh*0.273*(1-Math.cos(swing*Math.abs(s)))*0.9*blend:0;
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.translate(o.x,o.y+2);
- const drawPart=(part,ang,lift,px)=>{ctx.save();ctx.translate(px,-hh+parts.hip*hh+bob);ctx.rotate(ang);
-  ctx.drawImage(part.c,(part.x-0.5)*w-px,(part.y-parts.hip)*hh-lift,part.w*w,part.h*hh);ctx.restore()};
+ ctx.translate(o.x,o.y+2+bodyDy);
+ const drawLeg=(c,hipPx,ang,dx,lift)=>{const hx=(hipPx[0]/parts.W-0.5)*w,hy=-hh+hipPx[1]/parts.H*hh;
+  ctx.save();ctx.translate(hx+dx,hy-lift);ctx.rotate(ang);ctx.drawImage(c,-w/2-hx,-hh-hy,w,hh);ctx.restore()};
  if(side){
-  const sgn=o.dir==='R'?1:-1,swing=1.22;
-  const back=o.dir==='R'?parts.legA:parts.legB,front=o.dir==='R'?parts.legB:parts.legA;
-  const lift=Math.sin(Math.PI*k)*hh*0.03*blend;
-  drawPart(back,-sgn*swing*k,lift,-sgn*w*0.02);
-  drawPart(front,sgn*swing*k,lift*0.55,sgn*w*0.02);
+  drawLeg(parts.legFar,[parts.hipX,parts.hipY],sgn*swing*s*blend,-sgn*w*0.045,0);
+  drawLeg(parts.legNear,[parts.hipX,parts.hipY],-sgn*swing*s*blend,sgn*w*0.018,0);
  }else{
-  const liftA=Math.max(0,Math.sin(th))*hh*0.06*blend,liftB=Math.max(0,-Math.sin(th))*hh*0.06*blend;
-  drawPart(parts.legA,0.05*Math.sin(th)*blend,liftA,-w*0.10);
-  drawPart(parts.legB,-0.05*Math.sin(th)*blend,liftB,w*0.10);
+  drawLeg(parts.legA,parts.legHipA,0.05*s*blend,0,Math.max(0,s)*hh*0.045*blend);
+  drawLeg(parts.legB,parts.legHipB,-0.05*s*blend,0,Math.max(0,-s)*hh*0.045*blend);
  }
+ /* pelve + tronco giram juntos no quadril: junção sempre coberta */
  const fr=blend>0.25?Math.floor(o.dist/(cycle/4))%4:(side?1:0);
- const upper=parts.uppers[fr]||parts.uppers[0];
+ const hxC=(parts.hipX/parts.W-0.5)*w,hyC=-hh+parts.hipY/parts.H*hh;
+ const breathe=(1-blend)*Math.sin(t0*2.1+(who==='rebeca'?1.3:0))*0.5;
  ctx.save();
- ctx.translate(side?0:Math.sin(th)*hh*0.021*blend,-hh+bob);
- ctx.rotate(side?sgnTilt(o,blend,th):Math.sin(th)*0.022*blend);
- ctx.drawImage(upper.c,-w/2,0,upper.w*w,upper.h*hh);
+ ctx.translate(hxC+(side?0:s*hh*0.02*blend),hyC+breathe);
+ ctx.rotate(side?sgn*(0.04+0.015*Math.sin(th*2))*blend:s*0.02*blend);
+ ctx.drawImage(parts.pelvis,-w/2-hxC,-hh-hyC,w,hh);
+ ctx.drawImage(parts.uppers[fr]||parts.uppers[0],-w/2-hxC,-hh-hyC,w,hh);
  ctx.restore();ctx.restore()}
-function sgnTilt(o,blend,th){return (o.dir==='R'?1:-1)*(0.045+0.02*Math.sin(th*2))*blend}
 function drawPhone(x,y){const bobY=Math.sin(t0*4)*1.6;ctx.save();ctx.translate(x,y+bobY);
  ctx.strokeStyle='rgba(231,84,128,'+(0.55+0.35*Math.sin(t0*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,15+3*Math.sin(t0*5),0,7);ctx.stroke();
  ctx.fillStyle='#111';ctx.beginPath();ctx.roundRect(-6,-11,12,22,3);ctx.fill();ctx.fillStyle='#e9d5ff';ctx.fillRect(-4,-8,8,15);
