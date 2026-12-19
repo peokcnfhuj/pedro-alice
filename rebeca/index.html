@@ -48,6 +48,7 @@ h1{font-size:clamp(34px,8vw,64px);margin:0;text-shadow:0 4px 0 #7a2448;letter-sp
 <script src="parte2.js"></script>
 <script src="parte3.js"></script>
 <script src="parte4.js"></script>
+<script src="parte5.js"></script>
 <script>
 const ASSETS={capa:"assets/capa.webp",quartoPedro:"assets/quarto-pedro.webp",quartoRebeca:"assets/quarto-rebeca.webp",lab:"assets/laboratorio.webp",academia:"assets/academia.webp",ti:"assets/ti.webp",cidade:"assets/cidade.webp",restaurante:"assets/restaurante.webp",motel:"assets/motel.webp",casaPedro:"assets/casa-pedro.webp",floricultura:"assets/floricultura.webp",praia:"assets/praia.webp",coracao:"assets/coracao.png",folha:"assets/folha.png",espuma:"assets/espuma.png",mar:"assets/mar.jpg",buque:"assets/buque.png",cesta:"assets/cesta.png"};
 const VIDEOS={quartoPedro:"assets/quarto-pedro.mp4",lab:"assets/laboratorio.mp4",academia:"assets/academia.mp4",cidade:"assets/cidade.mp4",restaurante:"assets/restaurante.mp4",casaPedro:"assets/casa-pedro.mp4",floricultura:"assets/floricultura.mp4",praia:"assets/praia.mp4"};
@@ -57,7 +58,7 @@ function setVideo(bg){const src=VIDEOS[bg];if(!videoOn||!src){VID.pause();VID.re
  VID.play().catch(()=>{})}
 for(const who of['pedro','rebeca'])for(const d of['frente','costas','esquerda','direita']){
  ASSETS[who+d]='assets/'+who+'-'+d+'.png';
- for(let f=0;f<4;f++)ASSETS[who+d+f]='assets/'+who+'-'+d+'-'+f+'.png';}
+ for(let f=0;f<8;f++)ASSETS[who+d+f]='assets/'+who+'-'+d+'-'+f+'.png';}
 ASSETS.pedrosentado="assets/pedro-sentado.png";ASSETS.rebecasentada="assets/rebeca-sentada.png";
 const IMG={};for(const k in ASSETS){const i=new Image();i.src=(window.ASSET_DATA&&ASSET_DATA[ASSETS[k]])||ASSETS[k];IMG[k]=i}
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -185,38 +186,18 @@ function drawWalker(who,o){const f=FASES[fase];
  if(sitting&&f.sit&&(o===P||o===F)){const isP=o===P,sx=isP?f.sit[0]:f.sit[2],sy=isP?f.sit[1]:f.sit[3];
   const im=IMG[who+(who==='rebeca'?'sentada':'sentado')];
   if(im&&im.complete){const hh=(f.charH||104)*0.62*(who==='rebeca'?0.70:0.78),w=hh*im.width/im.height;ctx.drawImage(im,sx-w/2,sy-hh+10,w,hh)}return}
+ /* Andada na raiz (18/12): ciclo de 8 quadros ASSADO e conferido ampliado
+    (build_andada_raiz.py). Runtime nao gira perna: so toca o quadro pela
+    distancia real percorrida. Parado = quadro de passagem, pes juntos. */
  const hh=(f.charH||104)*0.62*(who==='rebeca'?0.89:1);
- const side=(o.dir==='L'||o.dir==='R'),sgn=o.dir==='R'?1:-1,blend=o.blend||0;
- const cycle=hh*0.56,th=o.dist/cycle*Math.PI*2,s=Math.sin(th),swing=0.52;
- const parts=walkerParts(who,o.dir);
- if(!parts){const im=sprImg(who,o);if(im&&im.complete&&im.naturalWidth){const w=hh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,o.x-w/2,o.y+2-hh,w,hh)}return}
- const w=hh*parts.W/parts.H;
- /* corpo desce nas passadas extremas p/ o pé plantar (sem flutuar/deslizar) */
- const bodyDy=side?hh*0.049*Math.abs(Math.cos(th))*blend:0;
+ const cycle=hh*0.54,base=who+DIRN[o.dir];
+ const fr=(o.blend||0)>0.25?Math.floor(o.dist/(cycle/8))%8:0;
+ const im=IMG[base+fr]||IMG[base];
+ if(!im||!im.complete||!im.naturalWidth)return;
+ const w=hh*im.naturalWidth/im.naturalHeight;
+ const breathe=(o.blend||0)>0.25?0:Math.sin(t0*2.1+(who==='rebeca'?1.3:0))*0.5;
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.translate(o.x,o.y+2+bodyDy);
- /* widen: calça larga — engrossa a perna no eixo dela sem alongar (Ayla legsWide) */
- const drawLeg=(c,hipPx,ang,dx,lift,wide)=>{const hx=(hipPx[0]/parts.W-0.5)*w,hy=-hh+hipPx[1]/parts.H*hh;
-  ctx.save();ctx.translate(hx+dx,hy-lift);ctx.rotate(ang);ctx.scale(wide||1,1);ctx.drawImage(c,-w/2-hx,-hh-hy,w,hh);ctx.restore()};
- if(side){
-  /* Ayla: k 0=passada A, .5=passagem juntas, 1=passada B; idle=passagem */
-  const k=0.5+(((1-Math.cos(th))/2)-0.5)*blend,sw=1.22,lift=Math.sin(Math.PI*k)*hh*0.02*blend;
-  drawLeg(parts.legBack,[parts.hipX,parts.hipY],-sgn*sw*k,-sgn*w*0.02,lift,1.38);
-  drawLeg(parts.legFront,[parts.hipX,parts.hipY],sgn*sw*k,sgn*w*0.02,lift*0.55,1.38);
- }else{
-  drawLeg(parts.legA,parts.legHipA,0.05*s*blend,0,Math.max(0,s)*hh*0.045*blend,1.3);
-  drawLeg(parts.legB,parts.legHipB,-0.05*s*blend,0,Math.max(0,-s)*hh*0.045*blend,1.3);
- }
- /* pelve + tronco giram juntos no quadril: junção sempre coberta */
- const fr=blend>0.25?Math.floor(o.dist/(cycle/4))%4:(side?1:0);
- const hxC=(parts.hipX/parts.W-0.5)*w,hyC=-hh+parts.hipY/parts.H*hh;
- const breathe=(1-blend)*Math.sin(t0*2.1+(who==='rebeca'?1.3:0))*0.5;
- ctx.save();
- ctx.translate(hxC+(side?0:s*hh*0.02*blend),hyC+breathe);
- ctx.rotate(side?sgn*(0.04+0.015*Math.sin(th*2))*blend:s*0.02*blend);
- ctx.drawImage(parts.pelvis,-w/2-hxC,-hh-hyC,w,hh);
- ctx.drawImage(parts.uppers[fr]||parts.uppers[0],-w/2-hxC,-hh-hyC,w,hh);
- ctx.restore();ctx.restore()}
+ ctx.drawImage(im,o.x-w/2,o.y+2-hh+breathe,w,hh);ctx.restore()}
 function drawPhone(x,y){const bobY=Math.sin(t0*4)*1.6;ctx.save();ctx.translate(x,y+bobY);
  ctx.strokeStyle='rgba(231,84,128,'+(0.55+0.35*Math.sin(t0*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,15+3*Math.sin(t0*5),0,7);ctx.stroke();
  ctx.fillStyle='#111';ctx.beginPath();ctx.roundRect(-6,-11,12,22,3);ctx.fill();ctx.fillStyle='#e9d5ff';ctx.fillRect(-4,-8,8,15);
