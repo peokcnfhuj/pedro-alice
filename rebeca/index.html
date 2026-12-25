@@ -72,25 +72,39 @@ h1{font-size:clamp(34px,8vw,64px);margin:0;text-shadow:0 4px 0 #7a2448;letter-sp
 <div class="screen" id="phases" style="display:none"><h1>Fases</h1><div class="grid" id="phaseGrid"></div><button class="big ghost" data-back>Voltar</button></div>
 <div class="screen" id="end" style="display:none"><h1>♥ Nossa história continua ♥</h1><div class="card" id="letter"></div><button class="big" id="againBtn">Jogar de novo</button><button class="big ghost" data-back>Menu</button></div>
 </div></div>
-<script src="parte1.js"></script>
-<script src="parte2.js"></script>
-<script src="parte3.js"></script>
-<script src="parte4.js"></script>
-<script src="parte5.js"></script>
+<script src="pack-base.js"></script>
 <script>
 const ASSETS={capa:"assets/capa.webp",quartoPedro:"assets/quarto-pedro.webp",quartoRebeca:"assets/quarto-rebeca.webp",lab:"assets/laboratorio.webp",academia:"assets/academia.webp",ti:"assets/ti.webp",cidade:"assets/cidade.webp",restaurante:"assets/restaurante.webp",motel:"assets/motel.webp",casaPedro:"assets/casa-pedro.webp",floricultura:"assets/floricultura.webp",praia:"assets/praia.webp",coracao:"assets/coracao.png",folha:"assets/folha.png",espuma:"assets/espuma.png",mar:"assets/mar.jpg",buque:"assets/buque.png",cesta:"assets/cesta.png"};
 const VIDEOS={quartoPedro:"assets/quarto-pedro.mp4",lab:"assets/laboratorio.mp4",academia:"assets/academia.mp4",cidade:"assets/cidade.mp4",restaurante:"assets/restaurante.mp4",casaPedro:"assets/casa-pedro.mp4",floricultura:"assets/floricultura.mp4",praia:"assets/praia.mp4"};
 let videoOn=false;const VID=document.createElement('video');VID.muted=true;VID.loop=true;VID.playsInline=true;VID.setAttribute('playsinline','');VID.preload='auto';
 function setVideo(bg){const src=VIDEOS[bg];if(!videoOn||!src){VID.pause();VID.removeAttribute('src');VID.load();return}
+ if(!(window.ASSET_DATA&&ASSET_DATA[src])){loadPack('pack-videos.js').then(()=>{if(videoOn)setVideo(bg)});return}
  const url=(window.ASSET_DATA&&ASSET_DATA[src])||src;if(VID.dataset.bg!==bg){VID.dataset.bg=bg;VID.src=url}
  VID.play().catch(()=>{})}
 for(const who of['pedro','rebeca'])for(const d of['frente','costas','esquerda','direita']){
  ASSETS[who+d]='assets/'+who+'-'+d+'.png';
  for(let f=0;f<8;f++)ASSETS[who+d+f]='assets/'+who+'-'+d+'-'+f+'.png';}
 ASSETS.pedrosentado="assets/pedro-sentado.png";ASSETS.rebecasentada="assets/rebeca-sentada.png";
-const IMG={};for(const k in ASSETS){const i=new Image();i.src=(window.ASSET_DATA&&ASSET_DATA[ASSETS[k]])||ASSETS[k];IMG[k]=i}
+ASSETS.pedrosentadolado="assets/pedro-sentado-lado.png";ASSETS.rebecasentadolado="assets/rebeca-sentado-lado.png";
+/* Performance sem perder qualidade: as artes sao as MESMAS (mesma resolucao),
+   mas so o pacote da fase atual e baixado/decodificado; o resto carrega sob
+   demanda (proxima fase em segundo plano, videos so se ligar o fundo animado).
+   Antes: 6,7 MB de base64 (todas as fases+videos) bloqueando a abertura. */
+const PACK_OF={};for(const k of['quartoPedro','quartoRebeca','lab','academia','ti','cidade','restaurante','motel','casaPedro','floricultura','praia'])PACK_OF[k]='pack-'+k+'.js';
+const packLoaded={},packWait={};
+function assetReady(k){return !!(window.ASSET_DATA&&ASSET_DATA[ASSETS[k]])}
+function loadPack(file){if(packLoaded[file])return Promise.resolve();if(packWait[file])return packWait[file];
+ packWait[file]=new Promise(res=>{const sc=document.createElement('script');sc.src=file;
+  sc.onload=()=>{packLoaded[file]=1;res()};sc.onerror=()=>res();document.head.appendChild(sc)});return packWait[file]}
+function ensureBg(bg){if(assetReady(bg)||!PACK_OF[bg])return Promise.resolve();return loadPack(PACK_OF[bg])}
+const IMG=new Proxy({},{get(t,k){if(typeof k!=='string'||!ASSETS[k])return t[k];
+ const want=(window.ASSET_DATA&&ASSET_DATA[ASSETS[k]])||ASSETS[k];
+ if(window.ASSET_DATA&&!want.startsWith('data:'))return t[k]||(t[k]=new Image());
+ if(!t[k]){const i=new Image();i.decoding='async';i.dataset.want=want;i.src=want;t[k]=i}
+ else if(t[k].dataset.want!==want){t[k].dataset.want=want;t[k].src=want}
+ return t[k]}});
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-let W=0,H=0,DPR=1;function resize(){const r=cv.parentElement.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,3);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR}addEventListener('resize',resize);
+let W=0,H=0,DPR=1;function resize(){const r=cv.parentElement.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR}addEventListener('resize',resize);
 const VW=480,VH=270;
 const CASA={floor:[175,258],bounds:[20,460],solids:[[8,150,140,55],[285,140,95,45],[405,70,65,120]]};
 const FASES=[
@@ -100,14 +114,14 @@ const FASES=[
 {nome:"4 · Educação Física",bg:"academia",charH:94,who:"rebeca",spawn:[240,244],obj:"Na academia: pegue os pesos e treine",target:[110,218,"💪 Treinar"],floor:[150,258],bounds:[28,452],solids:[[20,120,130,55],[400,110,70,70]],pre:[["Rebeca","E Educação Física é o outro lado: corpo, saúde e disciplina."]],dlg:[["Rebeca","Treino feito! Agora sim, pronta pra conversar com ele."],["Pedro","Você cuida de todo mundo. Quem cuida de você?"]]},
 {nome:"5 · O mundo do Pedro",bg:"ti",charH:108,who:"pedro",spawn:[200,240],obj:"No computador: conte pra Rebeca quem você é",target:[320,212,"💻 Conversar com ela"],phone:[320,150],floor:[175,258],bounds:[20,460],solids:[[10,150,135,55],[270,145,100,45],[405,75,65,130]],pre:[["Pedro","Cibersegurança, ADS e Teologia. Minha cabeça vive em três mundos."]],chat:{head:"💜 Rebeca · Badoo",her:["E você, Pedro? Me conta tudo"],choices:[["Faço Cibersegurança e ADS, e sou formado em Teologia",1],["TI de dia, fé e estudo sempre. Esse sou eu",1]],after:["Amei. A gente precisa se conhecer pessoalmente, né?"]}},
 {nome:"6 · Combinamos!",bg:"cidade",charH:108,who:"pedro",npc:"rebeca",npcPos:[360,238],spawn:[80,240],obj:"Na cidade: encontre a Rebeca pessoalmente",target:[322,240,"♥ Encontrar a Rebeca"],floor:[205,262],bounds:[24,456],outdoor:true,leaves:true,solids:[[0,0,480,160],[235,130,110,75],[45,175,70,35]],pre:[["Pedro","Combinamos. Hoje eu vejo ela de verdade, sem tela."]],dlg:[["Rebeca","Pedro! Você é ainda mais bonito pessoalmente."],["Pedro","E você, Rebeca... a foto não fazia justiça."]]},
-{nome:"7 · Comer juntos",bg:"restaurante",charH:104,who:"pedro",follow:"rebeca",spawn:[110,238],obj:"No restaurante: sente com a Rebeca",target:[240,218,"🍽️ Sentar juntos"],floor:[200,258],bounds:[26,454],solids:[[70,150,80,45],[205,155,75,45],[375,140,95,60]],sit:[222,208,258,208],bubble:true,pre:[["Pedro","Primeiro encontro: comer juntos e conversar sem pressa."]],dlg:[["Rebeca","Adorei sair com você, Pedro."],["Pedro","Então esse é só o primeiro de muitos."]]},
-{nome:"8 · Conhecer de verdade",bg:"motel",charH:108,who:"pedro",follow:"rebeca",spawn:[120,242],obj:"Quarto bonito e tranquilo: converse com a Rebeca",target:[300,234,"💬 Conversar"],floor:[215,258],bounds:[36,444],solids:[[35,145,170,65],[340,135,110,55],[400,185,65,40]],bubble:true,fade:true,pre:[["Rebeca","Quero te conhecer de verdade, sem pressa e com carinho."]],dlg:[["Pedro","Aqui a gente só conversa, ri e se conhece. No seu tempo, Rebeca."],["Rebeca","É por isso que eu confio em você. ♥"],["Pedro","Amanheceu... café da manhã juntos?"]]},
+{nome:"7 · Comer juntos",bg:"restaurante",charH:104,who:"pedro",follow:"rebeca",spawn:[110,238],obj:"No restaurante: sente com a Rebeca na mesa",target:[136,222,"🍽️ Sentar juntos na mesa"],nearR:52,floor:[200,258],bounds:[26,454],solids:[[84,148,98,42],[185,128,58,34],[258,122,44,30],[375,140,95,60]],sit:[90,202,184,202],sitTable:true,bubble:true,pre:[["Pedro","Primeiro encontro: comer juntos e conversar sem pressa."]],dlg:[["Rebeca","Adorei sair com você, Pedro."],["Pedro","Então esse é só o primeiro de muitos."]]},
+{nome:"8 · Conhecer de verdade",bg:"motel",charH:108,who:"pedro",follow:"rebeca",spawn:[120,242],obj:"Quarto bonito e tranquilo: entre na banheira com a Rebeca",target:[333,220,"🛁 Entrar na banheira juntos"],nearR:50,floor:[215,258],bounds:[36,444],solids:[[35,145,170,65],[228,148,44,30],[398,150,72,62]],bubble:true,fade:true,tub:true,pre:[["Rebeca","Quero te conhecer de verdade, sem pressa e com carinho."]],dlg:[["Rebeca","A água tá perfeita... fica pertinho de mim, Pedro."],["Pedro","Aqui a gente só conversa, ri e se conhece. No seu tempo, Rebeca."],["Rebeca","É por isso que eu confio em você. ♥"]],dlgAfter:[["Pedro","Amanheceu... café da manhã juntos?"]]},
 {nome:"9 · Minha casa",bg:"casaPedro",charH:106,who:"rebeca",npc:"pedro",npcPos:[300,232],spawn:[130,242],obj:"Na casa do Pedro: converse com ele",target:[262,238,"💬 Conversar com o Pedro"],floor:[210,258],bounds:[20,460],solids:[[55,155,90,50],[320,155,110,55],[410,150,65,65]],bubble:true,pre:[["Rebeca","Então essa é sua casa... adorei conhecer seu cantinho."]],dlg:[["Pedro","Minha casa é sua casa agora, Rebeca."],["Rebeca","Cuidado, que eu fico. ♥"]]},
 {nome:"10 · Presentes pra ela",bg:"floricultura",charH:104,who:"pedro",follow:"rebeca",spawn:[150,242],obj:"Entregue os presentes: flores, ursinho e mimos",target:[320,236,"💐 Entregar os presentes"],floor:[215,258],bounds:[28,452],solids:[[0,60,480,110],[365,160,100,55],[20,150,110,60]],gift:true,bubble:true,pre:[["Pedro","Remédio que ela queria, rosas, lírios, maquiagem, cílios, unhas e um ursinho. Ela merece."]],dlg:[["Rebeca","Pedro! Rosas, lírios, ursinho... você lembrou de tudo!"],["Pedro","Quem ama, cuida dos detalhes."],["Rebeca","Você cuida de mim como ninguém. ♥"]]},
 {nome:"11 · Praia (extra)",bg:"praia",charH:96,who:"pedro",follow:"rebeca",spawn:[120,246],obj:"Fase extra: caminhe pela orla com a Rebeca",target:[205,234,"🌅 Ver o pôr do sol juntos"],floor:[190,260],bounds:[24,456],outdoor:true,birds:true,solids:[[250,60,230,95],[20,90,60,110],[150,140,70,45]],sit:[186,224,220,224],bubble:true,final:true,pre:[["Rebeca","Praia com você... nossa história só está começando."]],dlg:[["Pedro","Do Badoo pra vida, Rebeca."],["Rebeca","E que continue assim: juntos, sempre. ♥"]]}
 ];
-let fase=0,hearts=0,playing=false,paused=false,started=false,dlgQueue=[],dlgCb=null,chatState=null,done=false,sitting=false,sitAnim=null,bubbleLine=null;
-const P={x:120,y:215,dir:'F',moving:false,dist:0,blend:0},F={x:80,y:225,dir:'F',dist:0,moving:false,blend:0},NPC={x:300,y:240,dir:'L',dist:0,moving:false,blend:0};
+let fase=0,hearts=0,playing=false,paused=false,started=false,dlgQueue=[],dlgCb=null,chatState=null,done=false,sitting=false,sitAnim=null,bubbleLine=null,scriptAnim=null,camXCur=null,camFocus=null;
+const P={x:120,y:215,dir:'F',moving:false,dist:0,blend:0,pose:'walk',scale:1},F={x:80,y:225,dir:'F',dist:0,moving:false,blend:0,pose:'walk',scale:1},NPC={x:300,y:240,dir:'L',dist:0,moving:false,blend:0,pose:'walk',scale:1};
 const keys={},joy={x:0,y:0};const $=id=>document.getElementById(id);
 const DIRN={F:'frente',B:'costas',L:'esquerda',R:'direita'};
 function sprImg(who,o){const base=who+DIRN[o.dir];if(o.moving)return IMG[base+(Math.floor(o.dist/16)%4)]||IMG[base];return IMG[base]}
@@ -165,7 +179,11 @@ function nextDlg(){const f=FASES[fase];
  if(f.bubble){bubbleLine=[n,t];$('dlg').style.display='none'}
  else{bubbleLine=null;$('dlg').innerHTML='<b>'+n+':</b> '+t+'<div style="text-align:right;font-size:13px">toque / Ação ▸</div>';$('dlg').style.display='block'}}
 $('dlg').onclick=()=>{if(playing)nextDlg()};
-function startFase(i){fase=i;done=false;lensDone=false;if(lensOpen)closeLens();sitting=false;sitAnim=null;bubbleLine=null;paused=false;started=true;$('fade').style.opacity=0;
+function startFase(i){fase=i;done=false;lensDone=false;if(lensOpen)closeLens();sitting=false;sitAnim=null;scriptAnim=null;camFocus=null;camXCur=null;bubbleLine=null;paused=false;started=true;$('fade').style.opacity=0;
+ for(const o of[P,F,NPC]){o.pose='walk';o.scale=1;o.moving=false}
+ if(!assetReady(FASES[i].bg)&&PACK_OF[FASES[i].bg]){$('obj').textContent='Carregando a fase…';
+  ensureBg(FASES[i].bg).then(()=>{if(fase===i&&started)startFase(i)});return}
+ if(FASES[i+1]&&PACK_OF[FASES[i+1].bg])setTimeout(()=>ensureBg(FASES[i+1].bg),1200);
  const f=FASES[i];P.x=f.spawn[0];P.y=f.spawn[1];P.dir='F';P.moving=false;P.dist=0;F.dir='F';F.moving=false;F.dist=0;
  F.x=f.spawn[0]-38;F.y=f.spawn[1]+4;
  for(const[ox,oy]of[[-58,4],[58,4],[0,34],[-48,28],[48,28],[-68,-6],[68,-6],[0,-36]]){if(canStand(f.spawn[0]+ox,f.spawn[1]+oy)){F.x=f.spawn[0]+ox;F.y=f.spawn[1]+oy;break}}
@@ -176,9 +194,34 @@ function startFase(i){fase=i;done=false;lensDone=false;if(lensOpen)closeLens();s
 function completeFase(){if(done)return;done=true;hearts++;$('hearts').textContent=hearts;const f=FASES[fase];
  const next=()=>{if(f.final){playing=false;$('letter').innerHTML='Do match no Badoo pra vida real: faculdade, primeiro encontro, comer juntos, conhecer de verdade, minha casa, presentes e até praia.<br><br><b>Pedro ♥ Rebeca — nossa história continua.</b><br>Corações: '+hearts;$('end').style.display='flex'}else startFase(fase+1)};
  const after=()=>{if(f.chat)openChat(f.chat,next);else if(f.dlg)showDlg(f.dlg,next);else next()};
- if(f.fade){showDlg(f.dlg,()=>{$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;next()},1600)})}
+ if(f.tub){camFocus=333;
+  playScript(tubEnterKeys(),()=>{P.pose=F.pose='tub';showDlg(f.dlg,()=>{
+   playScript(tubExitKeys(),()=>{P.pose=F.pose='walk';camFocus=null;
+    showDlg(f.dlgAfter||[],()=>{$('fade').style.opacity=1;
+     setTimeout(()=>{$('fade').style.opacity=0;next()},1600)})})})})}
+ else if(f.sitTable){camFocus=137;
+  playScript(tableSitKeys(),()=>{sitting=true;P.pose=F.pose='sitSide';after()})}
+ else if(f.fade){showDlg(f.dlg,()=>{$('fade').style.opacity=1;setTimeout(()=>{$('fade').style.opacity=0;next()},1600)})}
  else if(f.sit){sitAnim={t:0,fromP:[P.x,P.y],fromF:[F.x,F.y],cb:()=>{sitting=true;after()}}}
  else after()}
+/* Animacao roteirizada: chaves [tempo,x,y,dir,pose,escala,pulo] por personagem,
+   interpoladas com easing; a andada continua amarrada a distancia percorrida. */
+function playScript(keys,cb){scriptAnim={t:0,dur:keys.dur,p:keys.p,f:keys.f,cb}}
+function tableSitKeys(){return{dur:2.6,
+ p:[[0,P.x,P.y,P.dir,'walk',1],[1.5,66,218,'R','walk',1],[2.0,80,212,'R','sitSide',1],[2.6,90,202,'R','sitSide',1]],
+ f:[[0,F.x,F.y,F.dir,'walk',1],[1.5,208,218,'L','walk',1],[2.0,194,212,'L','sitSide',1],[2.6,184,202,'L','sitSide',1]]}}
+function tubEnterKeys(){return{dur:4.4,
+ p:[[0,P.x,P.y,P.dir,'walk',1],[1.6,314,220,'B','walk',1],[2.5,314,192,'B','walk',0.94],[3.3,314,164,'B','walk',0.88,1],[4.0,314,152,'F','tub',1],[4.4,314,152,'F','tub',1]],
+ f:[[0,F.x,F.y,F.dir,'walk',1],[1.9,352,222,'B','walk',1],[2.8,352,194,'B','walk',0.94],[3.6,352,166,'B','walk',0.88,1],[4.2,352,152,'F','tub',1],[4.4,352,152,'F','tub',1]]}}
+function tubExitKeys(){return{dur:3.6,
+ p:[[0,314,152,'F','tub',1],[0.7,314,164,'F','walk',0.88,1],[1.5,314,192,'F','walk',0.94],[2.4,314,220,'F','walk',1],[3.6,300,238,'F','walk',1]],
+ f:[[0,352,152,'F','tub',1],[0.9,352,166,'F','walk',0.88,1],[1.7,352,194,'F','walk',0.94],[2.6,352,222,'F','walk',1],[3.6,338,240,'F','walk',1]]}}
+function scriptStep(o,keys,dt){const t=scriptAnim.t;let a=keys[0],b=keys[keys.length-1];
+ for(let i=0;i<keys.length-1;i++)if(t>=keys[i][0]&&t<=keys[i+1][0]){a=keys[i];b=keys[i+1];break}
+ const span=Math.max(b[0]-a[0],0.001),k=Math.max(0,Math.min(1,(t-a[0])/span)),e=k*k*(3-2*k);
+ const ox=o.x,oy=o.y;o.x=a[1]+(b[1]-a[1])*e;o.y=a[2]+(b[2]-a[2])*e-(b[6]?Math.sin(k*Math.PI)*11:0);
+ o.dir=k<0.92?b[3]:b[3];o.pose=b[4];o.scale=a[5]+(b[5]-a[5])*e;
+ const moved=Math.hypot(o.x-ox,o.y-oy);o.dist+=moved;o.moving=moved>0.04&&o.pose==='walk'}
 function openChat(c,cb){chatState={c,cb};$('chatHead').textContent=c.head;$('chat').style.display='flex';$('msgs').innerHTML='';$('choices').innerHTML='';
  c.her.forEach(t=>addMsg(t,'her'));
  c.choices.forEach(([t,h])=>{const b=document.createElement('button');b.className='choice';b.textContent=t;b.onclick=()=>{addMsg(t,'me');hearts+=h;$('hearts').textContent=hearts;$('choices').innerHTML='';
@@ -198,34 +241,66 @@ function moveActor(o,dx,dy,sp,dt){const ox=o.x,oy=o.y;let nx=o.x+dx*sp*dt,ny=o.y
 function move(dt){let dx=joy.x,dy=joy.y;
  if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
  const m=Math.hypot(dx,dy);
- if(m>0.15&&!lensOpen&&!dlgQueue.length&&!bubbleLine&&!chatState&&!sitAnim){dx/=Math.max(m,1);dy/=Math.max(m,1);
+ if(m>0.15&&!lensOpen&&!dlgQueue.length&&!bubbleLine&&!chatState&&!sitAnim&&!scriptAnim){dx/=Math.max(m,1);dy/=Math.max(m,1);
   P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'F':'B');moveActor(P,dx,dy,80,dt)}else P.moving=false;
  const f=FASES[fase];
- if(f.follow&&!sitting&&!sitAnim){const back={F:[36,2],B:[-36,2],L:[35,8],R:[-35,8]}[P.dir];
+ if(f.follow&&!sitting&&!sitAnim&&!scriptAnim){const back={F:[36,2],B:[-36,2],L:[35,8],R:[-35,8]}[P.dir];
   let tx=P.x+back[0],ty=P.y+back[1];
   if(!canStand(tx,ty)){const v=validNear(tx,ty);if(v){tx=v[0];ty=v[1]}else{tx=F.x;ty=F.y}}
   const d=Math.hypot(tx-F.x,ty-F.y);
   if(d>14){F.dir=Math.abs(tx-F.x)>Math.abs(ty-F.y)?(tx>F.x?'R':'L'):(ty>F.y?'F':'B');moveActor(F,(tx-F.x)/d,(ty-F.y)/d,Math.min(100,40+d*1.5),dt)}
   else{F.moving=false;F.dir=P.x>F.x?'R':'L'}}
  if(f.npc)NPC.dir=P.x<NPC.x?'L':'R'}
-function nearTarget(){const t=FASES[fase].target;return Math.hypot(P.x-t[0],P.y-t[1])<72}
+function nearTarget(){const f=FASES[fase],t=f.target;return Math.hypot(P.x-t[0],P.y-t[1])<(f.nearR||72)}
 function drawWalker(who,o){const f=FASES[fase];
- ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(o.x,o.y+3,15,4.5,0,0,7);ctx.fill();
- if(sitting&&f.sit&&(o===P||o===F)){const isP=o===P,sx=isP?f.sit[0]:f.sit[2],sy=isP?f.sit[1]:f.sit[3];
+ if(o.pose==='tub'){ /* dentro da banheira: cabeca/ombros acima da agua, balancinho */
+  const im=IMG[who+'frente0'];if(!im||!im.complete||!im.naturalWidth)return;
+  const hh=(who==='rebeca'?56:62),w=hh*im.naturalWidth/im.naturalHeight;
+  const bob=Math.sin(t0*1.8+(who==='rebeca'?1.4:0))*1.1;
+  ctx.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*0.60,o.x-w/2,o.y-hh+bob,w,hh*0.60);return}
+ if(o.pose==='sitSide'){ /* sentado na cadeira, de perfil, olhando um pro outro */
+  const im=IMG[who+'sentadolado'];if(!im||!im.complete||!im.naturalWidth)return;
+  const hh=(who==='rebeca'?80:88),w=hh*im.naturalWidth/im.naturalHeight,flip=o.dir==='L';
+  const breathe=Math.sin(t0*2.1+(who==='rebeca'?1.3:0))*0.5;
+  ctx.save();if(flip){ctx.translate(o.x,0);ctx.scale(-1,1);ctx.translate(-o.x,0)}
+  ctx.drawImage(im,o.x-(55/240)*w,o.y-hh+breathe,w,hh);ctx.restore();return}
+ ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(o.x,o.y+3,15*(o.scale||1),4.5,0,0,7);ctx.fill();
+ if(sitting&&f.sit&&!f.sitTable&&(o===P||o===F)){const isP=o===P,sx=isP?f.sit[0]:f.sit[2],sy=isP?f.sit[1]:f.sit[3];
   const im=IMG[who+(who==='rebeca'?'sentada':'sentado')];
   if(im&&im.complete){const hh=(f.charH||104)*0.62*(who==='rebeca'?0.70:0.78),w=hh*im.width/im.height;ctx.drawImage(im,sx-w/2,sy-hh+10,w,hh)}return}
  /* Andada na raiz (18/12): ciclo de 8 quadros ASSADO e conferido ampliado
     (build_andada_raiz.py). Runtime nao gira perna: so toca o quadro pela
     distancia real percorrida. Parado = quadro de passagem, pes juntos. */
- const hh=(f.charH||104)*0.62*(who==='rebeca'?0.89:1);
+ const hh=(f.charH||104)*0.62*(who==='rebeca'?0.89:1)*(o.scale||1);
  const cycle=hh*0.54,base=who+DIRN[o.dir];
  const fr=(o.blend||0)>0.25?Math.floor(o.dist/(cycle/8))%8:0;
  const im=IMG[base+fr]||IMG[base];
  if(!im||!im.complete||!im.naturalWidth)return;
  const w=hh*im.naturalWidth/im.naturalHeight;
  const breathe=(o.blend||0)>0.25?0:Math.sin(t0*2.1+(who==='rebeca'?1.3:0))*0.5;
- ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
- ctx.drawImage(im,o.x-w/2,o.y+2-hh+breathe,w,hh);ctx.restore()}
+ ctx.drawImage(im,o.x-w/2,o.y+2-hh+breathe,w,hh)}
+function drawBgPoly(polys){const bg=IMG[FASES[fase].bg];if(!bg||!bg.complete||!bg.naturalWidth)return;
+ const sx=bg.naturalWidth/VW,sy=bg.naturalHeight/VH;ctx.save();ctx.beginPath();
+ for(const poly of polys){poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath()}
+ ctx.clip();ctx.drawImage(bg,0,0,VW,VH);ctx.restore()}
+function drawTableFront(){ /* toalha+pedestal da mesa da frente cobrem o colo */
+ drawBgPoly([[[90,168],[180,168],[178,186],[92,186]],
+             [[128,186],[142,186],[146,214],[124,214]]])}
+function drawTubFront(){ /* parede da banheira + agua/espuma animadas + vapor */
+ if(P.pose==='tub'||F.pose==='tub')drawBgPoly([[[276,129],[390,129],[390,162],[276,162]]]);
+ ctx.save();
+ for(let i=0;i<64;i++){const px=286+((i*29)%96),py=124+((i*11)%7)+Math.sin(t0*2.2+i*1.7)*0.8,r=1.3+((i*7)%3)*0.8;
+  ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='rgba(170,220,232,.9)';ctx.lineWidth=0.7;
+  ctx.beginPath();ctx.ellipse(px,py,r,r*0.55,0,0,7);ctx.fill();ctx.stroke()}
+ for(let i=0;i<12;i++){const k=((t0*0.16+i/12)%1),px=296+((i*29)%76)+Math.sin(t0+i*2)*2,py=122-k*22;
+  ctx.globalAlpha=0.20*(1-k);ctx.fillStyle='#fff';ctx.beginPath();
+  ctx.ellipse(px,py,3.5+k*4,2+k*2.6,0,0,7);ctx.fill()}
+ ctx.restore();
+ if(scriptAnim&&(P.pose==='walk'||F.pose==='walk')){ /* respingos ao entrar/sair */
+  ctx.save();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.2;
+  for(const o of[P,F])if(o.y>150&&o.y<180){const r=8+((t0*26)%10);
+   ctx.globalAlpha=1-((t0*26)%10)/10;ctx.beginPath();ctx.ellipse(o.x,130,r,r*0.32,0,0,7);ctx.stroke()}
+  ctx.restore()}}
 function drawPhone(x,y){const bobY=Math.sin(t0*4)*1.6;ctx.save();ctx.translate(x,y+bobY);
  ctx.strokeStyle='rgba(231,84,128,'+(0.55+0.35*Math.sin(t0*5))+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,15+3*Math.sin(t0*5),0,7);ctx.stroke();
  ctx.fillStyle='#111';ctx.beginPath();ctx.roundRect(-6,-11,12,22,3);ctx.fill();ctx.fillStyle='#e9d5ff';ctx.fillRect(-4,-8,8,15);
@@ -245,11 +320,15 @@ function drawLeaves(){const folha=IMG.folha;if(!folha||!folha.complete)return;
 function drawBubble(){if(!bubbleLine)return;const f=FASES[fase],[name,text]=bubbleLine;let anchor=P;
  if(name==='Rebeca')anchor=f.who==='rebeca'?P:(f.follow==='rebeca'?F:(f.npc==='rebeca'?NPC:P));
  if(name==='Pedro')anchor=f.who==='pedro'?P:(f.npc==='pedro'?NPC:P);
- const fs=Math.max(5,Math.min(8.5,VIEWW_CUR*0.038));ctx.save();const maxW=Math.min(104,VIEWW_CUR*0.52);ctx.font=fs+'px Georgia';
- const words=text.split(' '),lines=[];let line='';
- for(const w of words){if(ctx.measureText(line+' '+w).width>maxW){lines.push(line);line=w}else line=line?line+' '+w:w}
- lines.push(line);const lh=fs*1.35,bw=Math.max(...lines.map(l=>ctx.measureText(l).width))+12,bh=lines.length*lh+fs+10;
- const vx=VIEWX_CUR,vw=Math.min(VW,VIEWW_CUR);let bx=Math.max(vx+5,Math.min(vx+vw-bw-5,anchor.x-bw/2)),by=Math.max(6,anchor.y-(f.charH||104)*0.62-10-bh);
+ const fs=Math.max(5,Math.min(8.5,VIEWW_CUR*0.038));ctx.save();
+ const cacheKey=name+'|'+text+'|'+Math.round(VIEWW_CUR);
+ if(drawBubble._k!==cacheKey){drawBubble._k=cacheKey;const maxW=Math.min(104,VIEWW_CUR*0.52);ctx.font=fs+'px Georgia';
+  const words=text.split(' '),lines=[];let line='';
+  for(const w of words){if(ctx.measureText(line+' '+w).width>maxW){lines.push(line);line=w}else line=line?line+' '+w:w}
+  lines.push(line);drawBubble._lines=lines;
+  drawBubble._bw=Math.max(...lines.map(l=>ctx.measureText(l).width))+12}
+ const lines=drawBubble._lines,lh=fs*1.35,bw=drawBubble._bw,bh=lines.length*lh+fs+10;
+ const vx=VIEWX_CUR,vw=Math.min(VW,VIEWW_CUR);let bx=Math.max(vx+5,Math.min(vx+vw-bw-5,anchor.x-bw/2)),by=Math.max(6,anchor.y-(anchor.pose==='tub'?66:anchor.pose==='sitSide'?80:(f.charH||104)*0.62)-10-bh);
  ctx.fillStyle='#fff7ee';ctx.strokeStyle='#7a2448';ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,8);ctx.fill();ctx.stroke();
  const tx=Math.max(bx+8,Math.min(bx+bw-8,anchor.x));
  ctx.beginPath();ctx.moveTo(tx-5,by+bh-1);ctx.lineTo(tx+5,by+bh-1);ctx.lineTo(tx,by+bh+8);ctx.closePath();ctx.fill();ctx.stroke();
@@ -276,7 +355,8 @@ const MICRO=[];
  }
  MICRO.sort((a,b)=>a.depth-b.depth);
 })();
-function lensResize(){const r=lensCv.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5);
+let lensBgCache=null;
+function lensResize(){const r=lensCv.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);lensBgCache=null;
  lensCv.width=Math.max(50,r.width*d);lensCv.height=Math.max(50,r.height*d)}
 function microRod(g,o,R,t){
  const L=R*0.34*o.s,W=R*0.105*o.s;
@@ -371,28 +451,11 @@ function drawLens(t){
  bg.addColorStop(0,'#fff6e8');bg.addColorStop(0.45,'#f7dfd2');bg.addColorStop(0.78,'#e9b8c4');bg.addColorStop(1,'#c98aa0');
  g.fillStyle=bg;g.fillRect(0,0,Wd,Hd);
  g.translate(Wd/2,Hd/2);g.scale(lensZoom,lensZoom);g.translate(lensPan.x*R,lensPan.y*R);
- for(let i=0;i<26;i++){
-  const x=(lensSeed(i+201)-0.5)*R*2.3,y=(lensSeed(i+221)-0.5)*R*2.3,rr=R*(0.1+lensSeed(i+241)*0.34);
-  const stain=g.createRadialGradient(x,y,1,x,y,rr);
-  const col=i%3?'rgba(194,24,91,':'rgba(106,27,154,';
-  stain.addColorStop(0,col+'0.13)');stain.addColorStop(1,col+'0)');
-  g.fillStyle=stain;g.beginPath();g.arc(x,y,rr,0,7);g.fill();
- }
- g.strokeStyle='rgba(122,36,72,.16)';g.lineWidth=Math.max(1,R*0.004);
- for(let i=0;i<14;i++){
-  const x=(lensSeed(i+261)-0.5)*R*2.2,y=(lensSeed(i+281)-0.5)*R*2.2;
-  g.beginPath();g.moveTo(x,y);
-  g.quadraticCurveTo(x+R*0.22*Math.sin(i*2.7),y+R*0.1*Math.cos(i*1.9),x+R*0.42*Math.cos(i*1.3),y+R*0.2*Math.sin(i*2.2));
-  g.stroke();
- }
- // grãozinho da lâmina
- g.fillStyle='rgba(90,30,60,.20)';
- for(let i=0;i<260;i++){
-  const x=(lensSeed(i+301)-0.5)*R*2.25,y=(lensSeed(i+401)-0.5)*R*2.25;
-  g.beginPath();g.arc(x,y,Math.max(0.6,R*0.0022*(0.5+lensSeed(i+501))),0,7);g.fill();
- }
+ if(!lensBgCache){lensBgCache=document.createElement('canvas');
+  lensBgCache.width=Math.ceil(R*2.6);lensBgCache.height=Math.ceil(R*2.6);
+  const bg2=lensBgCache.getContext('2d');bg2.translate(R*1.3,R*1.3);drawLensSlide(bg2,R)}
+ g.drawImage(lensBgCache,-R*1.3,-R*1.3,R*2.6,R*2.6);
  for(const o of MICRO){
-  // movimento browniano + deriva lenta; volta pelo outro lado do campo
   let x=o.x+Math.sin(t*0.24*o.sp+o.ph)*0.055+Math.sin(t*1.7*o.sp+o.ph*3)*0.006;
   let y=o.y+Math.cos(t*0.19*o.sp+o.ph*1.7)*0.05+Math.cos(t*2.1*o.sp+o.ph)*0.006;
   x=((x+0.95)%1.9+1.9)%1.9-0.95;y=((y+0.95)%1.9+1.9)%1.9-0.95;
@@ -413,10 +476,30 @@ function drawLens(t){
   g.restore();
  }
  g.restore();
- // vinheta da ocular por cima de tudo
  const vg=g.createRadialGradient(Wd/2,Hd/2,R*0.55,Wd/2,Hd/2,R);
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(0.82,'rgba(20,4,14,.12)');vg.addColorStop(1,'rgba(5,0,4,.72)');
  g.fillStyle=vg;g.beginPath();g.arc(Wd/2,Hd/2,R,0,7);g.fill();
+}
+function drawLensSlide(g,R){
+ for(let i=0;i<26;i++){
+  const x=(lensSeed(i+201)-0.5)*R*2.3,y=(lensSeed(i+221)-0.5)*R*2.3,rr=R*(0.1+lensSeed(i+241)*0.34);
+  const stain=g.createRadialGradient(x,y,1,x,y,rr);
+  const col=i%3?'rgba(194,24,91,':'rgba(106,27,154,';
+  stain.addColorStop(0,col+'0.13)');stain.addColorStop(1,col+'0)');
+  g.fillStyle=stain;g.beginPath();g.arc(x,y,rr,0,7);g.fill();
+ }
+ g.strokeStyle='rgba(122,36,72,.16)';g.lineWidth=Math.max(1,R*0.004);
+ for(let i=0;i<14;i++){
+  const x=(lensSeed(i+261)-0.5)*R*2.2,y=(lensSeed(i+281)-0.5)*R*2.2;
+  g.beginPath();g.moveTo(x,y);
+  g.quadraticCurveTo(x+R*0.22*Math.sin(i*2.7),y+R*0.1*Math.cos(i*1.9),x+R*0.42*Math.cos(i*1.3),y+R*0.2*Math.sin(i*2.2));
+  g.stroke();
+ }
+ g.fillStyle='rgba(90,30,60,.20)';
+ for(let i=0;i<260;i++){
+  const x=(lensSeed(i+301)-0.5)*R*2.25,y=(lensSeed(i+401)-0.5)*R*2.25;
+  g.beginPath();g.arc(x,y,Math.max(0.6,R*0.0022*(0.5+lensSeed(i+501))),0,7);g.fill();
+ }
 }
 function openLens(){
  lensOpen=true;lensZoom=0.72;lensZoomT=1;lensFocusAmt=0.55;lensFocusT=0;
@@ -459,12 +542,21 @@ addEventListener('resize',()=>{if(lensOpen)lensResize()});
 
 let last=0,t0=0,VIEWW_CUR=480,VIEWX_CUR=0;
 function loop(ts){requestAnimationFrame(loop);drawLens(ts/1000);const dt=Math.min((ts-last)/1000||0,0.04);last=ts;if(playing||!started)t0+=dt;
+if(!playing&&started&&paused)return; /* menu de pausa cobre a tela: nao redesenha */
 if(!W)resize();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1c0a16';ctx.fillRect(0,0,W,H);
+ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
 const portrait=W<H,sc=portrait?H/VH:Math.max(W/VW,H/VH),viewW=W/sc;VIEWW_CUR=Math.min(VW,viewW);let camX=0;
-if(viewW<VW)camX=Math.max(0,Math.min(VW-viewW,P.x-viewW/2));VIEWX_CUR=camX;
+if(viewW<VW){const focus=camFocus!=null?camFocus:P.x;
+ const want=Math.max(0,Math.min(VW-viewW,focus-viewW/2));
+ camXCur=camXCur==null?want:camXCur+(want-camXCur)*Math.min(1,dt*4.5);camX=camXCur}
+VIEWX_CUR=camX;
 const ox=(W-VW*sc)/2+(viewW<VW?-camX*sc+(VW-viewW)*sc/2:0),oy=portrait?0:(H-VH*sc)/2;
 const f=FASES[fase],bg=IMG[f.bg];
-ctx.translate(ox,oy);ctx.scale(sc,sc);if(videoOn&&VIDEOS[f.bg]&&VID.readyState>=2&&VID.dataset.bg===f.bg)ctx.drawImage(VID,0,0,VW,VH);else if(bg&&bg.complete){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(bg,0,0,VW,VH)}
+ctx.translate(ox,oy);ctx.scale(sc,sc);
+if(videoOn&&VIDEOS[f.bg]&&VID.readyState>=2&&VID.dataset.bg===f.bg)ctx.drawImage(VID,0,0,VW,VH);
+else if(bg&&bg.complete&&bg.naturalWidth){const sx=bg.naturalWidth/VW,sy=bg.naturalHeight/VH;
+ const vx0=Math.max(0,camX-2),vx1=Math.min(VW,camX+viewW+2);
+ ctx.drawImage(bg,vx0*sx,0,(vx1-vx0)*sx,bg.naturalHeight,vx0,0,vx1-vx0,VH)}
 if(f.birds)for(let i=0;i<4;i++){const sp=30+i*11,bx=((t0*sp+i*190)%(VW+160))-80,by=26+i*18+Math.sin(t0*1.8+i*2.1)*9;drawBird(bx,by,0.52+i*0.08,t0*16+i*2.4)}
 if(f.waves)drawWaves();
 if(f.phone)drawPhone(f.phone[0],f.phone[1]);
@@ -483,13 +575,19 @@ if(sitAnim){sitAnim.t+=dt;const k=Math.min(sitAnim.t/0.85,1),e=k*k*(3-2*k);
  F.x=sitAnim.fromF[0]+(f.sit[2]-sitAnim.fromF[0])*e;F.y=sitAnim.fromF[1]+(f.sit[3]-sitAnim.fromF[1])*e;
  P.moving=F.moving=k<1&&playing;P.dist+=dt*82;F.dist+=dt*74;
  if(k>=1){const c=sitAnim.cb;sitAnim=null;c()}}
-if(sitting&&f.sit){P.x=f.sit[0];P.y=f.sit[1];F.x=f.sit[2];F.y=f.sit[3];P.moving=F.moving=false}
+if(scriptAnim){scriptAnim.t+=dt;scriptStep(P,scriptAnim.p,dt);scriptStep(F,scriptAnim.f,dt);
+ if(scriptAnim.t>=scriptAnim.dur){const c=scriptAnim.cb;scriptAnim=null;P.moving=F.moving=false;if(c)c()}}
+if(sitting&&f.sit&&!scriptAnim){P.x=f.sit[0];P.y=f.sit[1];F.x=f.sit[2];F.y=f.sit[3];P.moving=F.moving=false}
 for(const o of[P,F,NPC]){const tg=(o.moving&&playing)?1:0;o.blend=Math.max(0,Math.min(1,(o.blend||0)+(tg>(o.blend||0)?dt/0.10:-dt/0.14)))}
 const actors=[];if(f.follow)actors.push([f.follow,F]);if(f.npc)actors.push([f.npc,NPC]);actors.push([f.who,P]);
 actors.sort((a,b)=>a[1].y-b[1].y);for(const[who,o]of actors)drawWalker(who,o);
+if(f.sitTable&&(sitting||scriptAnim))drawTableFront();
+if(f.tub&&(P.pose==='tub'||F.pose==='tub'||scriptAnim))drawTubFront();
 drawBubble();
-const near=playing&&!lensOpen&&nearTarget()&&!done&&!dlgQueue.length&&!bubbleLine&&!chatState&&!sitAnim;
-$('act').style.display=(near||bubbleLine)?'block':'none';$('act').textContent=bubbleLine?'Continuar ▸':t[2];
+const near=playing&&!lensOpen&&nearTarget()&&!done&&!dlgQueue.length&&!bubbleLine&&!chatState&&!sitAnim&&!scriptAnim;
+const actShow=(near||bubbleLine)?'block':'none',actTxt=bubbleLine?'Continuar ▸':t[2];
+if(loop._actShow!==actShow){loop._actShow=actShow;$('act').style.display=actShow}
+if(loop._actTxt!==actTxt){loop._actTxt=actTxt;$('act').textContent=actTxt}
 }
 requestAnimationFrame(loop);
 $('act').onclick=()=>{if(!playing||chatState)return;if(dlgQueue.length||bubbleLine||$('dlg').style.display==='block')nextDlg();else if(nearTarget()){if(fase===2&&!lensDone)openLens();else completeFase()}};
@@ -514,7 +612,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{['phases','en
 FASES.forEach((f,i)=>{const b=document.createElement('button');b.className='big ghost';b.textContent=f.nome;b.onclick=()=>{hearts=0;startFase(i)};$('phaseGrid').appendChild(b)});
 $('vidBtn').onclick=()=>{videoOn=!videoOn;$('vidBtn').textContent=videoOn?'🎬':'🖼️';setVideo(FASES[fase].bg)};
 $('pauseBtn').onclick=()=>{if(!playing)return;paused=true;playing=false;$('menu').style.display='flex';$('continueBtn').style.display='block'};
-window.GAME_DEBUG={get state(){return{fase,hearts,playing,near:nearTarget(),x:P.x,y:P.y,fx:F.x,fy:F.y,tx:FASES[fase].target[0],ty:FASES[fase].target[1],dlg:$('dlg').style.display==='block'||!!bubbleLine,bubble:!!bubbleLine,chat:!!chatState,end:$('end').style.display==='flex',dist:Math.round(P.dist),frame:Math.floor(walkPhase(P,(FASES[fase].charH||104))/(Math.PI/2))%4,blend:Math.round((P.blend||0)*100)/100,fblend:Math.round((F.blend||0)*100)/100,phase:Math.round(walkPhase(P,(FASES[fase].charH||104))*100)/100,dir:P.dir,paused,sitting,lens:lensOpen,lensDone,videoOn,vidReady:VID.readyState,vidBg:VID.dataset.bg||null,phases:FASES.length}},
+window.GAME_DEBUG={get state(){return{fase,hearts,playing,near:nearTarget(),x:P.x,y:P.y,fx:F.x,fy:F.y,tx:FASES[fase].target[0],ty:FASES[fase].target[1],dlg:$('dlg').style.display==='block'||!!bubbleLine,bubble:!!bubbleLine,chat:!!chatState,end:$('end').style.display==='flex',dist:Math.round(P.dist),frame:Math.floor(walkPhase(P,(FASES[fase].charH||104))/(Math.PI/2))%4,blend:Math.round((P.blend||0)*100)/100,fblend:Math.round((F.blend||0)*100)/100,phase:Math.round(walkPhase(P,(FASES[fase].charH||104))*100)/100,dir:P.dir,paused,sitting,pose:P.pose,fpose:F.pose,script:!!scriptAnim,camFocus,lens:lensOpen,lensDone,videoOn,vidReady:VID.readyState,vidBg:VID.dataset.bg||null,phases:FASES.length}},
 start:i=>startFase(i),teleport:()=>{const t=FASES[fase].target;P.x=t[0];P.y=t[1]+14},
 act:()=>$('act').click(),openLens:()=>openLens(),closeLens:()=>$('lensClose').click(),chatPick:()=>{const b=document.querySelector('#choices .choice');if(b)b.click()},
 canStand:(x,y)=>canStand(x,y),setJoy:(dx,dy)=>{joy.x=dx;joy.y=dy},setPos:(x,y)=>{P.x=x;P.y=y},
