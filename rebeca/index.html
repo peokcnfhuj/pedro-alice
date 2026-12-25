@@ -114,7 +114,7 @@ const FASES=[
 {nome:"4 · Educação Física",bg:"academia",charH:94,who:"rebeca",spawn:[240,244],obj:"Na academia: pegue os pesos e treine",target:[110,218,"💪 Treinar"],floor:[150,258],bounds:[28,452],solids:[[20,120,130,55],[400,110,70,70]],pre:[["Rebeca","E Educação Física é o outro lado: corpo, saúde e disciplina."]],dlg:[["Rebeca","Treino feito! Agora sim, pronta pra conversar com ele."],["Pedro","Você cuida de todo mundo. Quem cuida de você?"]]},
 {nome:"5 · O mundo do Pedro",bg:"ti",charH:108,who:"pedro",spawn:[200,240],obj:"No computador: conte pra Rebeca quem você é",target:[320,212,"💻 Conversar com ela"],phone:[320,150],floor:[175,258],bounds:[20,460],solids:[[10,150,135,55],[270,145,100,45],[405,75,65,130]],pre:[["Pedro","Cibersegurança, ADS e Teologia. Minha cabeça vive em três mundos."]],chat:{head:"💜 Rebeca · Badoo",her:["E você, Pedro? Me conta tudo"],choices:[["Faço Cibersegurança e ADS, e sou formado em Teologia",1],["TI de dia, fé e estudo sempre. Esse sou eu",1]],after:["Amei. A gente precisa se conhecer pessoalmente, né?"]}},
 {nome:"6 · Combinamos!",bg:"cidade",charH:108,who:"pedro",npc:"rebeca",npcPos:[360,238],spawn:[80,240],obj:"Na cidade: encontre a Rebeca pessoalmente",target:[322,240,"♥ Encontrar a Rebeca"],floor:[205,262],bounds:[24,456],outdoor:true,leaves:true,solids:[[0,0,480,160],[235,130,110,75],[45,175,70,35]],pre:[["Pedro","Combinamos. Hoje eu vejo ela de verdade, sem tela."]],dlg:[["Rebeca","Pedro! Você é ainda mais bonito pessoalmente."],["Pedro","E você, Rebeca... a foto não fazia justiça."]]},
-{nome:"7 · Comer juntos",bg:"restaurante",charH:104,who:"pedro",follow:"rebeca",spawn:[110,238],obj:"No restaurante: sente com a Rebeca na mesa",target:[136,222,"🍽️ Sentar juntos na mesa"],nearR:52,floor:[200,258],bounds:[26,454],solids:[[84,148,98,42],[185,128,58,34],[258,122,44,30],[375,140,95,60]],sit:[90,202,184,202],sitTable:true,bubble:true,pre:[["Pedro","Primeiro encontro: comer juntos e conversar sem pressa."]],dlg:[["Rebeca","Adorei sair com você, Pedro."],["Pedro","Então esse é só o primeiro de muitos."]]},
+{nome:"7 · Comer juntos",bg:"restaurante",charH:104,who:"pedro",follow:"rebeca",spawn:[110,238],obj:"No restaurante: sente com a Rebeca na mesa",target:[136,222,"🍽️ Sentar juntos na mesa"],nearR:52,floor:[200,258],bounds:[26,454],solids:[[84,148,98,42],[185,128,58,34],[258,122,44,30],[375,140,95,60]],sit:[90,216,184,216],sitTable:true,bubble:true,pre:[["Pedro","Primeiro encontro: comer juntos e conversar sem pressa."]],dlg:[["Rebeca","Adorei sair com você, Pedro."],["Pedro","Então esse é só o primeiro de muitos."]]},
 {nome:"8 · Conhecer de verdade",bg:"motel",charH:108,who:"pedro",follow:"rebeca",spawn:[120,242],obj:"Quarto bonito e tranquilo: entre na banheira com a Rebeca",target:[333,220,"🛁 Entrar na banheira juntos"],nearR:50,floor:[215,258],bounds:[36,444],solids:[[35,145,170,65],[228,148,44,30],[398,150,72,62]],bubble:true,fade:true,tub:true,pre:[["Rebeca","Quero te conhecer de verdade, sem pressa e com carinho."]],dlg:[["Rebeca","A água tá perfeita... fica pertinho de mim, Pedro."],["Pedro","Aqui a gente só conversa, ri e se conhece. No seu tempo, Rebeca."],["Rebeca","É por isso que eu confio em você. ♥"]],dlgAfter:[["Pedro","Amanheceu... café da manhã juntos?"]]},
 {nome:"9 · Minha casa",bg:"casaPedro",charH:106,who:"rebeca",npc:"pedro",npcPos:[300,232],spawn:[130,242],obj:"Na casa do Pedro: converse com ele",target:[262,238,"💬 Conversar com o Pedro"],floor:[210,258],bounds:[20,460],solids:[[55,155,90,50],[320,155,110,55],[410,150,65,65]],bubble:true,pre:[["Rebeca","Então essa é sua casa... adorei conhecer seu cantinho."]],dlg:[["Pedro","Minha casa é sua casa agora, Rebeca."],["Rebeca","Cuidado, que eu fico. ♥"]]},
 {nome:"10 · Presentes pra ela",bg:"floricultura",charH:104,who:"pedro",follow:"rebeca",spawn:[150,242],obj:"Entregue os presentes: flores, ursinho e mimos",target:[320,236,"💐 Entregar os presentes"],floor:[215,258],bounds:[28,452],solids:[[0,60,480,110],[365,160,100,55],[20,150,110,60]],gift:true,bubble:true,pre:[["Pedro","Remédio que ela queria, rosas, lírios, maquiagem, cílios, unhas e um ursinho. Ela merece."]],dlg:[["Rebeca","Pedro! Rosas, lírios, ursinho... você lembrou de tudo!"],["Pedro","Quem ama, cuida dos detalhes."],["Rebeca","Você cuida de mim como ninguém. ♥"]]},
@@ -208,8 +208,8 @@ function completeFase(){if(done)return;done=true;hearts++;$('hearts').textConten
    interpoladas com easing; a andada continua amarrada a distancia percorrida. */
 function playScript(keys,cb){scriptAnim={t:0,dur:keys.dur,p:keys.p,f:keys.f,cb}}
 function tableSitKeys(){return{dur:2.6,
- p:[[0,P.x,P.y,P.dir,'walk',1],[1.5,66,218,'R','walk',1],[2.0,80,212,'R','sitSide',1],[2.6,90,202,'R','sitSide',1]],
- f:[[0,F.x,F.y,F.dir,'walk',1],[1.5,208,218,'L','walk',1],[2.0,194,212,'L','sitSide',1],[2.6,184,202,'L','sitSide',1]]}}
+ p:[[0,P.x,P.y,P.dir,'walk',1],[1.5,66,220,'R','walk',1],[2.0,80,216,'R','sitSide',1],[2.6,90,216,'R','sitSide',1]],
+ f:[[0,F.x,F.y,F.dir,'walk',1],[1.5,208,220,'L','walk',1],[2.0,194,216,'L','sitSide',1],[2.6,184,216,'L','sitSide',1]]}}
 function tubEnterKeys(){return{dur:4.4,
  p:[[0,P.x,P.y,P.dir,'walk',1],[1.6,314,220,'B','walk',1],[2.5,314,192,'B','walk',0.94],[3.3,314,164,'B','walk',0.88,1],[4.0,314,152,'F','tub',1],[4.4,314,152,'F','tub',1]],
  f:[[0,F.x,F.y,F.dir,'walk',1],[1.9,352,222,'B','walk',1],[2.8,352,194,'B','walk',0.94],[3.6,352,166,'B','walk',0.88,1],[4.2,352,152,'F','tub',1],[4.4,352,152,'F','tub',1]]}}
@@ -255,13 +255,14 @@ function nearTarget(){const f=FASES[fase],t=f.target;return Math.hypot(P.x-t[0],
 function drawWalker(who,o){const f=FASES[fase];
  if(o.pose==='tub'){ /* dentro da banheira: cabeca/ombros acima da agua, balancinho */
   const im=IMG[who+'frente0'];if(!im||!im.complete||!im.naturalWidth)return;
-  const hh=(who==='rebeca'?56:62),w=hh*im.naturalWidth/im.naturalHeight;
+  const hh=(who==='rebeca'?64:70),w=hh*im.naturalWidth/im.naturalHeight;
   const bob=Math.sin(t0*1.8+(who==='rebeca'?1.4:0))*1.1;
-  ctx.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*0.60,o.x-w/2,o.y-hh+bob,w,hh*0.60);return}
+  ctx.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*0.615,o.x-w/2,o.y-hh+bob,w,hh*0.615);return}
  if(o.pose==='sitSide'){ /* sentado na cadeira, de perfil, olhando um pro outro */
   const im=IMG[who+'sentadolado'];if(!im||!im.complete||!im.naturalWidth)return;
-  const hh=(who==='rebeca'?80:88),w=hh*im.naturalWidth/im.naturalHeight,flip=o.dir==='L';
+  const hh=(who==='rebeca'?84:90),w=hh*im.naturalWidth/im.naturalHeight,flip=o.dir==='L';
   const breathe=Math.sin(t0*2.1+(who==='rebeca'?1.3:0))*0.5;
+  ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();ctx.ellipse(o.x+(flip?-14:14),o.y+2,26,4.5,0,0,7);ctx.fill();
   ctx.save();if(flip){ctx.translate(o.x,0);ctx.scale(-1,1);ctx.translate(-o.x,0)}
   ctx.drawImage(im,o.x-(55/240)*w,o.y-hh+breathe,w,hh);ctx.restore();return}
  ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(o.x,o.y+3,15*(o.scale||1),4.5,0,0,7);ctx.fill();
@@ -283,13 +284,14 @@ function drawBgPoly(polys){const bg=IMG[FASES[fase].bg];if(!bg||!bg.complete||!b
  const sx=bg.naturalWidth/VW,sy=bg.naturalHeight/VH;ctx.save();ctx.beginPath();
  for(const poly of polys){poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath()}
  ctx.clip();ctx.drawImage(bg,0,0,VW,VH);ctx.restore()}
-function drawTableFront(){ /* toalha+pedestal da mesa da frente cobrem o colo */
- drawBgPoly([[[90,168],[180,168],[178,186],[92,186]],
-             [[128,186],[142,186],[146,214],[124,214]]])}
+/* Mesa do restaurante: NADA redesenhado por cima dos corpos (correcao 25/12
+   noite: a toalha cobria metade do corpo e as canelas ficavam soltas).
+   Sentados inteiros nas cadeiras, na frente das laterais da mesa, mesa
+   entre eles, pes no chao. */
 function drawTubFront(){ /* parede da banheira + agua/espuma animadas + vapor */
- if(P.pose==='tub'||F.pose==='tub')drawBgPoly([[[276,129],[390,129],[390,162],[276,162]]]);
+ if(P.pose==='tub'||F.pose==='tub')drawBgPoly([[[276,134],[390,134],[390,162],[276,162]]]);
  ctx.save();
- for(let i=0;i<64;i++){const px=286+((i*29)%96),py=124+((i*11)%7)+Math.sin(t0*2.2+i*1.7)*0.8,r=1.3+((i*7)%3)*0.8;
+ for(let i=0;i<64;i++){const px=286+((i*29)%96),py=130+((i*11)%7)+Math.sin(t0*2.2+i*1.7)*0.8,r=1.3+((i*7)%3)*0.8;
   ctx.fillStyle='rgba(255,255,255,.92)';ctx.strokeStyle='rgba(170,220,232,.9)';ctx.lineWidth=0.7;
   ctx.beginPath();ctx.ellipse(px,py,r,r*0.55,0,0,7);ctx.fill();ctx.stroke()}
  for(let i=0;i<12;i++){const k=((t0*0.16+i/12)%1),px=296+((i*29)%76)+Math.sin(t0+i*2)*2,py=122-k*22;
@@ -328,7 +330,7 @@ function drawBubble(){if(!bubbleLine)return;const f=FASES[fase],[name,text]=bubb
   lines.push(line);drawBubble._lines=lines;
   drawBubble._bw=Math.max(...lines.map(l=>ctx.measureText(l).width))+12}
  const lines=drawBubble._lines,lh=fs*1.35,bw=drawBubble._bw,bh=lines.length*lh+fs+10;
- const vx=VIEWX_CUR,vw=Math.min(VW,VIEWW_CUR);let bx=Math.max(vx+5,Math.min(vx+vw-bw-5,anchor.x-bw/2)),by=Math.max(6,anchor.y-(anchor.pose==='tub'?66:anchor.pose==='sitSide'?80:(f.charH||104)*0.62)-10-bh);
+ const vx=VIEWX_CUR,vw=Math.min(VW,VIEWW_CUR);let bx=Math.max(vx+5,Math.min(vx+vw-bw-5,anchor.x-bw/2)),by=Math.max(6,anchor.y-(anchor.pose==='tub'?66:anchor.pose==='sitSide'?90:(f.charH||104)*0.62)-10-bh);
  ctx.fillStyle='#fff7ee';ctx.strokeStyle='#7a2448';ctx.lineWidth=1.6;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,8);ctx.fill();ctx.stroke();
  const tx=Math.max(bx+8,Math.min(bx+bw-8,anchor.x));
  ctx.beginPath();ctx.moveTo(tx-5,by+bh-1);ctx.lineTo(tx+5,by+bh-1);ctx.lineTo(tx,by+bh+8);ctx.closePath();ctx.fill();ctx.stroke();
@@ -581,7 +583,6 @@ if(sitting&&f.sit&&!scriptAnim){P.x=f.sit[0];P.y=f.sit[1];F.x=f.sit[2];F.y=f.sit
 for(const o of[P,F,NPC]){const tg=(o.moving&&playing)?1:0;o.blend=Math.max(0,Math.min(1,(o.blend||0)+(tg>(o.blend||0)?dt/0.10:-dt/0.14)))}
 const actors=[];if(f.follow)actors.push([f.follow,F]);if(f.npc)actors.push([f.npc,NPC]);actors.push([f.who,P]);
 actors.sort((a,b)=>a[1].y-b[1].y);for(const[who,o]of actors)drawWalker(who,o);
-if(f.sitTable&&(sitting||scriptAnim))drawTableFront();
 if(f.tub&&(P.pose==='tub'||F.pose==='tub'||scriptAnim))drawTubFront();
 drawBubble();
 const near=playing&&!lensOpen&&nearTarget()&&!done&&!dlgQueue.length&&!bubbleLine&&!chatState&&!sitAnim&&!scriptAnim;
