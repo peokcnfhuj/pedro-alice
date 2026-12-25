@@ -30,6 +30,21 @@ h1{font-size:clamp(34px,8vw,64px);margin:0;text-shadow:0 4px 0 #7a2448;letter-sp
 .choice{background:#e75480;color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px;cursor:pointer;text-align:left}
 .card{background:#fff7ee;color:#4a1430;border-radius:16px;padding:20px;max-width:560px;line-height:1.55;text-align:left}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;width:100%}
+
+/* Vista da lente do microscópio (Fase 3 · Biomedicina) */
+#lens{position:absolute;inset:0;z-index:20;background:radial-gradient(circle at 50% 42%,#2a1420 0,#12060e 58%,#050207 100%);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 12px calc(14px + env(safe-area-inset-bottom));opacity:0;transition:opacity .45s ease}
+#lens.open{display:flex;opacity:1}
+#lensTitle{position:relative;z-index:2;color:#ffe9f2;font-size:clamp(17px,4.6vw,22px);font-weight:bold;letter-spacing:.4px;text-shadow:0 2px 10px #000;text-align:center}
+#lensWrap{position:relative;width:min(88vw,52vh,520px);aspect-ratio:1;border-radius:50%;transform:scale(.55);transition:transform .65s cubic-bezier(.2,.9,.25,1.15);box-shadow:0 0 0 10px #1b1b22,0 0 0 13px #4b4b58,0 0 0 22px #0c0c10,0 24px 70px #000,inset 0 0 90px #0009}
+#lens.open #lensWrap{transform:scale(1)}
+#lensCv{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;touch-action:none;cursor:grab}
+#lensCv:active{cursor:grabbing}
+#lensGlass{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 32% 24%,#ffffff38 0,#ffffff10 26%,transparent 46%),radial-gradient(circle,transparent 58%,#00000055 88%,#000000c9 100%);box-shadow:inset 0 0 60px #00000088,inset 0 0 14px #000}
+#lensCap{position:relative;z-index:2;color:#ffd7e6;font-size:clamp(13px,3.6vw,16px);text-align:center;line-height:1.35;max-width:520px;text-shadow:0 1px 6px #000}
+#lensBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lbtn{background:#fff7ee;color:#7a2448;border:2px solid #e75480;border-radius:999px;padding:10px 15px;font:inherit;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 3px 0 #7a2448}
+.lbtn.on{background:#e75480;color:#fff}
+#lensClose{background:#e75480;color:#fff;border-color:#fff}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:8;transition:opacity 1.2s}
 </style></head><body><div id="app">
 <div id="hud"><b>♥ <span id="hearts">0</span></b><div id="obj">Pedro ♥ Rebeca</div><button class="hbtn" id="vidBtn" title="Alternar fundo animado">🖼️</button><button class="hbtn" id="pauseBtn">II</button></div>
@@ -37,6 +52,19 @@ h1{font-size:clamp(34px,8vw,64px);margin:0;text-shadow:0 4px 0 #7a2448;letter-sp
 <div id="joy"><div id="stick"></div></div><button id="act">Ação</button>
 <div id="dlg"></div>
 <div id="chat"><div id="chatHead">♥ Rebeca · Badoo</div><div id="msgs"></div><div id="choices"></div></div>
+
+<div id="lens" aria-hidden="true">
+ <div id="lensTitle">🔬 Na lente do microscópio</div>
+ <div id="lensWrap"><canvas id="lensCv"></canvas><div id="lensGlass"></div></div>
+ <div id="lensCap">Arraste pra mover a lâmina · vírus, bactérias e hemácias se mexendo</div>
+ <div id="lensBtns">
+  <button class="lbtn zoomBtn on" data-z="1">100×</button>
+  <button class="lbtn zoomBtn" data-z="1.7">200×</button>
+  <button class="lbtn zoomBtn" data-z="2.6">400×</button>
+  <button class="lbtn" id="lensFocus">◎ Foco</button>
+  <button class="lbtn" id="lensClose">Sair da lente ▸</button>
+ </div>
+</div>
 <div class="screen" id="menu"><h1>PEDRO ♥ REBECA</h1><div class="sub">DO BADOO PRA VIDA<br>11 fases · faculdade · primeiro encontro · presentes · praia</div>
 <button class="big" id="continueBtn" style="display:none">▶ Continuar de onde parei</button>
 <button class="big" id="playBtn">▶ Começar a jogar</button>
@@ -137,7 +165,7 @@ function nextDlg(){const f=FASES[fase];
  if(f.bubble){bubbleLine=[n,t];$('dlg').style.display='none'}
  else{bubbleLine=null;$('dlg').innerHTML='<b>'+n+':</b> '+t+'<div style="text-align:right;font-size:13px">toque / Ação ▸</div>';$('dlg').style.display='block'}}
 $('dlg').onclick=()=>{if(playing)nextDlg()};
-function startFase(i){fase=i;done=false;sitting=false;sitAnim=null;bubbleLine=null;paused=false;started=true;$('fade').style.opacity=0;
+function startFase(i){fase=i;done=false;lensDone=false;if(lensOpen)closeLens();sitting=false;sitAnim=null;bubbleLine=null;paused=false;started=true;$('fade').style.opacity=0;
  const f=FASES[i];P.x=f.spawn[0];P.y=f.spawn[1];P.dir='F';P.moving=false;P.dist=0;F.dir='F';F.moving=false;F.dist=0;
  F.x=f.spawn[0]-38;F.y=f.spawn[1]+4;
  for(const[ox,oy]of[[-58,4],[58,4],[0,34],[-48,28],[48,28],[-68,-6],[68,-6],[0,-36]]){if(canStand(f.spawn[0]+ox,f.spawn[1]+oy)){F.x=f.spawn[0]+ox;F.y=f.spawn[1]+oy;break}}
@@ -170,7 +198,7 @@ function moveActor(o,dx,dy,sp,dt){const ox=o.x,oy=o.y;let nx=o.x+dx*sp*dt,ny=o.y
 function move(dt){let dx=joy.x,dy=joy.y;
  if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
  const m=Math.hypot(dx,dy);
- if(m>0.15&&!dlgQueue.length&&!bubbleLine&&!chatState&&!sitAnim){dx/=Math.max(m,1);dy/=Math.max(m,1);
+ if(m>0.15&&!lensOpen&&!dlgQueue.length&&!bubbleLine&&!chatState&&!sitAnim){dx/=Math.max(m,1);dy/=Math.max(m,1);
   P.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'R':'L'):(dy>0?'F':'B');moveActor(P,dx,dy,80,dt)}else P.moving=false;
  const f=FASES[fase];
  if(f.follow&&!sitting&&!sitAnim){const back={F:[36,2],B:[-36,2],L:[35,8],R:[-35,8]}[P.dir];
@@ -227,8 +255,210 @@ function drawBubble(){if(!bubbleLine)return;const f=FASES[fase],[name,text]=bubb
  ctx.beginPath();ctx.moveTo(tx-5,by+bh-1);ctx.lineTo(tx+5,by+bh-1);ctx.lineTo(tx,by+bh+8);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='#c2185b';ctx.font='bold '+fs+'px Georgia';ctx.fillText(name,bx+6,by+fs+4);
  ctx.fillStyle='#4a1430';ctx.font=fs+'px Georgia';lines.forEach((l,i)=>ctx.fillText(l,bx+6,by+fs+4+lh*(i+1)));ctx.restore()}
+
+/* ===== Vista da lente do microscópio — Fase 3 (Biomedicina) =====
+   O que a Rebeca vê na ocular: campo circular de lâmina com vírus,
+   bactérias (bastonetes, cocos em cacho e em cadeia) e hemácias
+   animados com movimento orgânico, profundidade e foco. */
+let lensOpen=false,lensDone=false,lensZoom=1,lensZoomT=1,lensFocusAmt=0,lensFocusT=0;
+const lensPan={x:0,y:0},lensDrag={id:null,x:0,y:0};
+const lensCv=$('lensCv'),lctx=lensCv.getContext('2d');
+function lensSeed(n){let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+const MICRO=[];
+(function(){
+ const kinds=['rod','rod','rod','cluster','chain','virus','virus','rbc','rbc','platelet'];
+ for(let i=0;i<64;i++){
+  const kind=kinds[i%kinds.length],depth=lensSeed(i+1);
+  MICRO.push({kind,x:(lensSeed(i+21)-0.5)*1.7,y:(lensSeed(i+41)-0.5)*1.7,
+   s:0.55+lensSeed(i+61)*0.95,depth,rot:lensSeed(i+81)*6.28,
+   vr:(lensSeed(i+101)-0.5)*0.35,ph:lensSeed(i+121)*6.28,
+   sp:0.5+lensSeed(i+141)*0.9,hue:lensSeed(i+161)});
+ }
+ MICRO.sort((a,b)=>a.depth-b.depth);
+})();
+function lensResize(){const r=lensCv.parentElement.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2.5);
+ lensCv.width=Math.max(50,r.width*d);lensCv.height=Math.max(50,r.height*d)}
+function microRod(g,o,R,t){
+ const L=R*0.34*o.s,W=R*0.105*o.s;
+ g.save();g.rotate(o.rot+Math.sin(t*0.5*o.sp+o.ph)*0.22);
+ // flagelos ondulando
+ g.strokeStyle='rgba(122,36,72,.55)';g.lineWidth=Math.max(1,W*0.10);g.lineCap='round';
+ for(const sgn of[-1,1]){g.beginPath();g.moveTo(sgn*L/2,0);
+  for(let k=1;k<=4;k++)g.lineTo(sgn*(L/2+k*L*0.11),Math.sin(t*7*o.sp+o.ph+k*1.4)*W*0.42);
+  g.stroke()}
+ const gr=g.createLinearGradient(0,-W/2,0,W/2);
+ const c1=o.hue<0.5?'#c2185b':'#7b1fa2',c2=o.hue<0.5?'#f48fb1':'#ce93d8';
+ gr.addColorStop(0,c2);gr.addColorStop(0.45,c1);gr.addColorStop(1,'#4a0e2e');
+ g.fillStyle=gr;g.shadowColor='rgba(74,14,46,.45)';g.shadowBlur=W*0.35;g.shadowOffsetY=W*0.12;
+ g.beginPath();g.roundRect(-L/2,-W/2,L,W,W/2);g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
+ g.fillStyle='rgba(255,255,255,.34)';g.beginPath();g.ellipse(-L*0.08,-W*0.24,L*0.34,W*0.15,-0.08,0,7);g.fill();
+ g.fillStyle='rgba(255,235,245,.75)';
+ for(let k=0;k<5;k++){g.beginPath();g.arc(-L*0.32+k*L*0.16,Math.sin(o.ph+k*2.1)*W*0.16,W*0.075,0,7);g.fill()}
+ g.restore();
+}
+function microCoccus(g,x,y,r,c1,c2){
+ const gr=g.createRadialGradient(x-r*0.35,y-r*0.4,r*0.1,x,y,r);
+ gr.addColorStop(0,'#fff3e0');gr.addColorStop(0.35,c2);gr.addColorStop(1,c1);
+ g.fillStyle=gr;g.shadowColor='rgba(90,20,60,.4)';g.shadowBlur=r*0.35;g.shadowOffsetY=r*0.14;
+ g.beginPath();g.arc(x,y,r,0,7);g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
+ g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(x-r*0.34,y-r*0.4,r*0.22,0,7);g.fill();
+}
+function microCluster(g,o,R,t){
+ const r=R*0.052*o.s;g.save();g.rotate(o.rot+t*0.05*o.vr*4);
+ const pts=[[0,0],[-1.15,0.35],[1.1,0.3],[-0.55,-0.95],[0.65,-0.9],[0.1,1.05],[-1.25,-0.55],[1.3,-0.5]];
+ pts.forEach((p,i)=>microCoccus(g,p[0]*r*1.55,p[1]*r*1.55,r*(0.82+lensSeed(o.ph*10+i)*0.35),'#6a1b4d','#e75480'));
+ g.restore();
+}
+function microChain(g,o,R,t){
+ const r=R*0.05*o.s;g.save();g.rotate(o.rot+Math.sin(t*0.4*o.sp+o.ph)*0.3);
+ for(let i=0;i<7;i++){const x=(i-3)*r*1.72,y=Math.sin(t*2.2*o.sp+o.ph+i*0.85)*r*0.42;
+  microCoccus(g,x,y,r*(0.9+0.14*Math.sin(i*1.7)),'#4a148c','#ab47bc')}
+ g.restore();
+}
+function microVirus(g,o,R,t){
+ const r=R*0.085*o.s,pulse=1+Math.sin(t*2.4*o.sp+o.ph)*0.045;
+ g.save();g.rotate(o.rot+t*o.vr);g.scale(pulse,pulse);
+ // espículas com bolinha na ponta
+ for(let i=0;i<16;i++){const a=i/16*Math.PI*2+Math.sin(t*1.6+o.ph+i)*0.05;
+  const x1=Math.cos(a)*r*0.82,y1=Math.sin(a)*r*0.82,x2=Math.cos(a)*r*1.34,y2=Math.sin(a)*r*1.34;
+  g.strokeStyle='rgba(0,105,92,.78)';g.lineWidth=Math.max(1.2,r*0.10);g.lineCap='round';
+  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const kg=g.createRadialGradient(x2-r*0.05,y2-r*0.06,1,x2,y2,r*0.17);
+  kg.addColorStop(0,'#e0f2f1');kg.addColorStop(0.5,'#26a69a');kg.addColorStop(1,'#004d40');
+  g.fillStyle=kg;g.beginPath();g.arc(x2,y2,r*0.165,0,7);g.fill()}
+ const gr=g.createRadialGradient(-r*0.35,-r*0.4,r*0.12,0,0,r);
+ gr.addColorStop(0,'#b2dfdb');gr.addColorStop(0.42,'#00897b');gr.addColorStop(1,'#00332c');
+ g.fillStyle=gr;g.shadowColor='rgba(0,51,44,.5)';g.shadowBlur=r*0.4;g.shadowOffsetY=r*0.14;
+ g.beginPath();g.arc(0,0,r,0,7);g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
+ // material genético enrolado dentro
+ g.strokeStyle='rgba(255,241,118,.92)';g.lineWidth=Math.max(1.2,r*0.11);g.lineCap='round';g.beginPath();
+ for(let k=0;k<=26;k++){const a=k/26*Math.PI*4.4+t*0.5,rr=r*(0.14+0.5*k/26);
+  const x=Math.cos(a)*rr,y=Math.sin(a)*rr*0.86;k?g.lineTo(x,y):g.moveTo(x,y)}
+ g.stroke();
+ g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(-r*0.36,-r*0.42,r*0.2,0,7);g.fill();
+ g.restore();
+}
+function microRBC(g,o,R,t){
+ const r=R*0.11*o.s;g.save();g.rotate(o.rot+t*o.vr*0.6);
+ const sq=0.82+0.18*Math.sin(t*1.3*o.sp+o.ph);g.scale(1,sq);
+ const gr=g.createRadialGradient(0,0,r*0.08,0,0,r);
+ gr.addColorStop(0,'#ffd9c9');gr.addColorStop(0.38,'#ef9a8a');gr.addColorStop(0.72,'#c62828');gr.addColorStop(1,'#7f1010');
+ g.fillStyle=gr;g.shadowColor='rgba(127,16,16,.42)';g.shadowBlur=r*0.3;g.shadowOffsetY=r*0.13;
+ g.beginPath();g.arc(0,0,r,0,7);g.fill();g.shadowBlur=0;g.shadowOffsetY=0;
+ g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(-r*0.38,-r*0.45,r*0.3,r*0.14,-0.6,0,7);g.fill();
+ g.restore();
+}
+function microPlatelet(g,o,R,t){
+ const r=R*0.045*o.s;g.save();g.rotate(o.rot+t*o.vr);
+ const gr=g.createRadialGradient(-r*0.3,-r*0.35,1,0,0,r*1.25);
+ gr.addColorStop(0,'#fff8e1');gr.addColorStop(0.55,'#ffb74d');gr.addColorStop(1,'#e65100');
+ g.fillStyle=gr;g.beginPath();
+ for(let i=0;i<9;i++){const a=i/9*Math.PI*2,rr=r*(1+0.22*Math.sin(o.ph+i*2.4));
+  const x=Math.cos(a)*rr,y=Math.sin(a)*rr;i?g.lineTo(x,y):g.moveTo(x,y)}
+ g.closePath();g.fill();
+ g.fillStyle='rgba(183,28,28,.65)';
+ for(let i=0;i<4;i++){g.beginPath();g.arc(Math.cos(o.ph+i*1.9)*r*0.4,Math.sin(o.ph+i*1.9)*r*0.4,r*0.13,0,7);g.fill()}
+ g.restore();
+}
+function drawLens(t){
+ if(!lensOpen)return;
+ lensZoom+=(lensZoomT-lensZoom)*0.08;lensFocusAmt+=(lensFocusT-lensFocusAmt)*0.07;
+ const Wd=lensCv.width,Hd=lensCv.height,R=Math.min(Wd,Hd)/2,g=lctx;
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,Wd,Hd);
+ g.save();g.beginPath();g.arc(Wd/2,Hd/2,R,0,7);g.clip();
+ // fundo da lâmina: luz quente de microscópio, manchas de corante e fibras
+ const bg=g.createRadialGradient(Wd*0.42,Hd*0.38,R*0.1,Wd/2,Hd/2,R*1.15);
+ bg.addColorStop(0,'#fff6e8');bg.addColorStop(0.45,'#f7dfd2');bg.addColorStop(0.78,'#e9b8c4');bg.addColorStop(1,'#c98aa0');
+ g.fillStyle=bg;g.fillRect(0,0,Wd,Hd);
+ g.translate(Wd/2,Hd/2);g.scale(lensZoom,lensZoom);g.translate(lensPan.x*R,lensPan.y*R);
+ for(let i=0;i<26;i++){
+  const x=(lensSeed(i+201)-0.5)*R*2.3,y=(lensSeed(i+221)-0.5)*R*2.3,rr=R*(0.1+lensSeed(i+241)*0.34);
+  const stain=g.createRadialGradient(x,y,1,x,y,rr);
+  const col=i%3?'rgba(194,24,91,':'rgba(106,27,154,';
+  stain.addColorStop(0,col+'0.13)');stain.addColorStop(1,col+'0)');
+  g.fillStyle=stain;g.beginPath();g.arc(x,y,rr,0,7);g.fill();
+ }
+ g.strokeStyle='rgba(122,36,72,.16)';g.lineWidth=Math.max(1,R*0.004);
+ for(let i=0;i<14;i++){
+  const x=(lensSeed(i+261)-0.5)*R*2.2,y=(lensSeed(i+281)-0.5)*R*2.2;
+  g.beginPath();g.moveTo(x,y);
+  g.quadraticCurveTo(x+R*0.22*Math.sin(i*2.7),y+R*0.1*Math.cos(i*1.9),x+R*0.42*Math.cos(i*1.3),y+R*0.2*Math.sin(i*2.2));
+  g.stroke();
+ }
+ // grãozinho da lâmina
+ g.fillStyle='rgba(90,30,60,.20)';
+ for(let i=0;i<260;i++){
+  const x=(lensSeed(i+301)-0.5)*R*2.25,y=(lensSeed(i+401)-0.5)*R*2.25;
+  g.beginPath();g.arc(x,y,Math.max(0.6,R*0.0022*(0.5+lensSeed(i+501))),0,7);g.fill();
+ }
+ for(const o of MICRO){
+  // movimento browniano + deriva lenta; volta pelo outro lado do campo
+  let x=o.x+Math.sin(t*0.24*o.sp+o.ph)*0.055+Math.sin(t*1.7*o.sp+o.ph*3)*0.006;
+  let y=o.y+Math.cos(t*0.19*o.sp+o.ph*1.7)*0.05+Math.cos(t*2.1*o.sp+o.ph)*0.006;
+  x=((x+0.95)%1.9+1.9)%1.9-0.95;y=((y+0.95)%1.9+1.9)%1.9-0.95;
+  const px=x*R,py=y*R;
+  if(Math.hypot(px+lensPan.x*R,py+lensPan.y*R)>R*1.28/lensZoom+R*0.25)continue;
+  g.save();g.translate(px,py);
+  const blurAmt=Math.abs(o.depth-0.55)*2+lensFocusAmt*1.6;
+  const soft=blurAmt>0.98;
+  if(soft){g.globalAlpha=0.66;try{g.filter='blur('+Math.min(3.5,blurAmt*2.4)+'px)'}catch(e){}}
+  else g.globalAlpha=0.86+o.depth*0.14;
+  const sc=(0.72+o.depth*0.55)*0.74;g.scale(sc,sc);
+  if(o.kind==='rod')microRod(g,o,R,t);
+  else if(o.kind==='cluster')microCluster(g,o,R,t);
+  else if(o.kind==='chain')microChain(g,o,R,t);
+  else if(o.kind==='virus')microVirus(g,o,R,t);
+  else if(o.kind==='rbc')microRBC(g,o,R,t);
+  else microPlatelet(g,o,R,t);
+  g.restore();
+ }
+ g.restore();
+ // vinheta da ocular por cima de tudo
+ const vg=g.createRadialGradient(Wd/2,Hd/2,R*0.55,Wd/2,Hd/2,R);
+ vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(0.82,'rgba(20,4,14,.12)');vg.addColorStop(1,'rgba(5,0,4,.72)');
+ g.fillStyle=vg;g.beginPath();g.arc(Wd/2,Hd/2,R,0,7);g.fill();
+}
+function openLens(){
+ lensOpen=true;lensZoom=0.72;lensZoomT=1;lensFocusAmt=0.55;lensFocusT=0;
+ lensPan.x=0;lensPan.y=0;joy.x=joy.y=0;
+ document.querySelectorAll('.zoomBtn').forEach(b=>b.classList.toggle('on',b.dataset.z==='1'));
+ $('lensCap').textContent='Arraste pra mover a lâmina · vírus, bactérias e hemácias se mexendo';
+ const el=$('lens');el.style.display='flex';el.setAttribute('aria-hidden','false');
+ requestAnimationFrame(()=>{lensResize();el.classList.add('open')});
+}
+function closeLens(cb){
+ if(!lensOpen){if(cb)cb();return}
+ lensOpen=false;const el=$('lens');el.classList.remove('open');el.setAttribute('aria-hidden','true');
+ setTimeout(()=>{el.style.display='none';if(cb)cb()},430);
+}
+document.querySelectorAll('.zoomBtn').forEach(b=>b.onclick=()=>{
+ lensZoomT=parseFloat(b.dataset.z);
+ document.querySelectorAll('.zoomBtn').forEach(x=>x.classList.toggle('on',x===b));
+ $('lensCap').textContent=lensZoomT<1.2?'100× · campo da lâmina: bactérias, vírus e hemácias':
+  lensZoomT<2.1?'200× · bastonetes e cocos em cacho bem de perto':
+  '400× · vírus com espículas e o material genético dentro';
+});
+$('lensFocus').onclick=()=>{
+ lensFocusT=lensFocusT>0.5?0:1;
+ $('lensFocus').classList.toggle('on',lensFocusT>0.5);
+ $('lensCap').textContent=lensFocusT>0.5?'Ajustando o foco fino…':'Foco nítido: dá pra ver cada detalhe';
+ if(lensFocusT>0.5)setTimeout(()=>{if(lensOpen){lensFocusT=0;$('lensFocus').classList.remove('on')}},1100);
+};
+$('lensClose').onclick=()=>{lensDone=true;closeLens(()=>completeFase())};
+lensCv.addEventListener('pointerdown',e=>{lensDrag.id=e.pointerId;lensDrag.x=e.clientX;lensDrag.y=e.clientY;lensCv.setPointerCapture(e.pointerId)});
+lensCv.addEventListener('pointermove',e=>{
+ if(e.pointerId!==lensDrag.id)return;
+ const r=lensCv.getBoundingClientRect();
+ lensPan.x=Math.max(-0.55,Math.min(0.55,lensPan.x+(e.clientX-lensDrag.x)/r.width*1.4/lensZoom));
+ lensPan.y=Math.max(-0.55,Math.min(0.55,lensPan.y+(e.clientY-lensDrag.y)/r.height*1.4/lensZoom));
+ lensDrag.x=e.clientX;lensDrag.y=e.clientY;
+});
+const lensDragEnd=()=>lensDrag.id=null;
+lensCv.addEventListener('pointerup',lensDragEnd);lensCv.addEventListener('pointercancel',lensDragEnd);
+addEventListener('resize',()=>{if(lensOpen)lensResize()});
+
 let last=0,t0=0,VIEWW_CUR=480,VIEWX_CUR=0;
-function loop(ts){requestAnimationFrame(loop);const dt=Math.min((ts-last)/1000||0,0.04);last=ts;if(playing||!started)t0+=dt;
+function loop(ts){requestAnimationFrame(loop);drawLens(ts/1000);const dt=Math.min((ts-last)/1000||0,0.04);last=ts;if(playing||!started)t0+=dt;
 if(!W)resize();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#1c0a16';ctx.fillRect(0,0,W,H);
 const portrait=W<H,sc=portrait?H/VH:Math.max(W/VW,H/VH),viewW=W/sc;VIEWW_CUR=Math.min(VW,viewW);let camX=0;
 if(viewW<VW)camX=Math.max(0,Math.min(VW-viewW,P.x-viewW/2));VIEWX_CUR=camX;
@@ -258,11 +488,11 @@ for(const o of[P,F,NPC]){const tg=(o.moving&&playing)?1:0;o.blend=Math.max(0,Mat
 const actors=[];if(f.follow)actors.push([f.follow,F]);if(f.npc)actors.push([f.npc,NPC]);actors.push([f.who,P]);
 actors.sort((a,b)=>a[1].y-b[1].y);for(const[who,o]of actors)drawWalker(who,o);
 drawBubble();
-const near=playing&&nearTarget()&&!done&&!dlgQueue.length&&!bubbleLine&&!chatState&&!sitAnim;
+const near=playing&&!lensOpen&&nearTarget()&&!done&&!dlgQueue.length&&!bubbleLine&&!chatState&&!sitAnim;
 $('act').style.display=(near||bubbleLine)?'block':'none';$('act').textContent=bubbleLine?'Continuar ▸':t[2];
 }
 requestAnimationFrame(loop);
-$('act').onclick=()=>{if(!playing||chatState)return;if(dlgQueue.length||bubbleLine||$('dlg').style.display==='block')nextDlg();else if(nearTarget())completeFase()};
+$('act').onclick=()=>{if(!playing||chatState)return;if(dlgQueue.length||bubbleLine||$('dlg').style.display==='block')nextDlg();else if(nearTarget()){if(fase===2&&!lensDone)openLens();else completeFase()}};
 cv.addEventListener('pointerdown',()=>{if(playing&&bubbleLine)nextDlg()});
 addEventListener('keydown',e=>{keys[e.key]=true;if(playing&&(e.key===' '||e.key==='Enter'))$('act').click()});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy.x=joy.y=0});
@@ -284,9 +514,9 @@ document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{['phases','en
 FASES.forEach((f,i)=>{const b=document.createElement('button');b.className='big ghost';b.textContent=f.nome;b.onclick=()=>{hearts=0;startFase(i)};$('phaseGrid').appendChild(b)});
 $('vidBtn').onclick=()=>{videoOn=!videoOn;$('vidBtn').textContent=videoOn?'🎬':'🖼️';setVideo(FASES[fase].bg)};
 $('pauseBtn').onclick=()=>{if(!playing)return;paused=true;playing=false;$('menu').style.display='flex';$('continueBtn').style.display='block'};
-window.GAME_DEBUG={get state(){return{fase,hearts,playing,near:nearTarget(),x:P.x,y:P.y,fx:F.x,fy:F.y,tx:FASES[fase].target[0],ty:FASES[fase].target[1],dlg:$('dlg').style.display==='block'||!!bubbleLine,bubble:!!bubbleLine,chat:!!chatState,end:$('end').style.display==='flex',dist:Math.round(P.dist),frame:Math.floor(walkPhase(P,(FASES[fase].charH||104))/(Math.PI/2))%4,blend:Math.round((P.blend||0)*100)/100,fblend:Math.round((F.blend||0)*100)/100,phase:Math.round(walkPhase(P,(FASES[fase].charH||104))*100)/100,dir:P.dir,paused,sitting,videoOn,vidReady:VID.readyState,vidBg:VID.dataset.bg||null,phases:FASES.length}},
+window.GAME_DEBUG={get state(){return{fase,hearts,playing,near:nearTarget(),x:P.x,y:P.y,fx:F.x,fy:F.y,tx:FASES[fase].target[0],ty:FASES[fase].target[1],dlg:$('dlg').style.display==='block'||!!bubbleLine,bubble:!!bubbleLine,chat:!!chatState,end:$('end').style.display==='flex',dist:Math.round(P.dist),frame:Math.floor(walkPhase(P,(FASES[fase].charH||104))/(Math.PI/2))%4,blend:Math.round((P.blend||0)*100)/100,fblend:Math.round((F.blend||0)*100)/100,phase:Math.round(walkPhase(P,(FASES[fase].charH||104))*100)/100,dir:P.dir,paused,sitting,lens:lensOpen,lensDone,videoOn,vidReady:VID.readyState,vidBg:VID.dataset.bg||null,phases:FASES.length}},
 start:i=>startFase(i),teleport:()=>{const t=FASES[fase].target;P.x=t[0];P.y=t[1]+14},
-act:()=>$('act').click(),chatPick:()=>{const b=document.querySelector('#choices .choice');if(b)b.click()},
+act:()=>$('act').click(),openLens:()=>openLens(),closeLens:()=>$('lensClose').click(),chatPick:()=>{const b=document.querySelector('#choices .choice');if(b)b.click()},
 canStand:(x,y)=>canStand(x,y),setJoy:(dx,dy)=>{joy.x=dx;joy.y=dy},setPos:(x,y)=>{P.x=x;P.y=y},
 walk:(dx,dy,ms)=>new Promise(r=>{joy.x=dx;joy.y=dy;setTimeout(()=>{joy.x=joy.y=0;r({x:P.x,y:P.y})},ms)})};
 resize();
